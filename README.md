@@ -9,7 +9,7 @@
 | [dual-plan](skills/dual-plan/SKILL.md) | 让宿主 agent 和 Codex 各自独立拟定方案，再交叉评审并合成实施计划 | 已登录的 Codex CLI |
 | [tech-design-html](skills/tech-design-html/SKILL.md) | 从零撰写或改进技术方案，生成内嵌 SVG 的离线单文件 HTML | Python 3、Pandoc，可选 rsvg-convert |
 
-使用 `codex-exec`、`codex-review` 或 `dual-plan` 时，可以选择 **Claude Code** 或 **Antigravity** 作为宿主 agent。两种宿主都通过本机已登录的 Codex CLI 调用 Codex。
+使用 `codex-exec`、`codex-review` 或 `dual-plan` 时，可以选择 **Claude Code** 或 **Antigravity** 等作为宿主 agent。宿主通过本机已登录的 Codex CLI 调用 Codex。
 
 ## 在 Claude Code 安装
 
@@ -39,6 +39,18 @@ npx skills add zonemeen/skills
 ```
 
 使用 pnpm 的等价命令是 `pnpm dlx skills add zonemeen/skills`。可以用 `--list` 只查看可用项目，或用 `--skill tech-design-html` 只选一个 skill。两个安装渠道任选其一即可。
+
+### Antigravity、Cursor 和 Codex
+
+在项目根目录打开终端，按宿主选择一条命令，即可将四个 skill 全部安装到当前项目。
+
+| 宿主 | 安装命令 |
+| --- | --- |
+| Antigravity | `pnpm dlx skills add zonemeen/skills --agent antigravity --skill '*' -y` |
+| Cursor | `pnpm dlx skills add zonemeen/skills --agent cursor --skill '*' -y` |
+| Codex | `pnpm dlx skills add zonemeen/skills --agent codex --skill '*' -y` |
+
+三者都能读取项目的 `.agents/skills/`。如果在同一项目中切换宿主，安装一次即可。
 
 ## 从本地目录试用
 
