@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "zonemeen-skills",
+  "owner": {
+    "name": "zonemeen",
+    "url": "https://github.com/zonemeen"
+  },
+  "description": "Agent skills for working with Codex CLI, reviewing implementation plans, and writing technical designs.",
+  "plugins": [
+    {
+      "name": "zonemeen-skills",
+      "source": "./",
+      "description": "Codex CLI delegation, code review, dual-agent planning, and offline HTML technical designs.",
+      "repository": "https://github.com/zonemeen/skills",
+      "license": "MIT"
+    }
+  ]
+}
