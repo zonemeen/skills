@@ -19,7 +19,7 @@ Start with the outcome the user cares about. A well-written prompt or single dem
 
 1. **Freeze the decision and controls.** Before running, record the skill version, variants, tasks, pass criteria, exclusion rules, and promotion threshold. Compare revision vs. original, or skill enabled vs. disabled on identical `(task, model)` cells. For multi-part edits, run an ablation (minimal subset or leave-one-out) so dead clauses do not ride along. Fix host agent, execution model, reasoning effort, tools, and environment; vary only the factor under study.
 2. **Sample real work and negative controls.** Draw sanitized cases from recurring tasks or past sessions. Include typical successes, known failures, and at least one negative-control case where the skill could over-trigger, bloat unrelated work, or raise a false positive. Reserve fresh held-out cases for post-revision testing.
-3. **Define checks before running.** Specify user input, expected deliverable, permitted side effects, and deterministic checks first (file contents, diffs, test results, exit codes). Write a 3–6 criterion rubric only for subjective qualities. If cost matters, set a quality floor in advance and track tokens, wall-clock time, or tool calls.
+3. **Define checks before running.** Specify user input, expected deliverable, permitted side effects, and binary yes/no checks split into observable process criteria (e.g., files read or commands run in the trace, never private reasoning) and outcome criteria (final files, diffs, test results, exit codes). Write a 3–6 criterion rubric only for subjective qualities. If cost matters, set a quality floor in advance and track tokens, wall-clock time, or tool calls.
 4. **Pilot baseline once.** Run the baseline once before scaling up to catch ceiling effects (already passes without help) or floor effects (broken or unsolvable task).
 
 ## 2. Run and score
@@ -33,7 +33,7 @@ Start with the outcome the user cares about. A well-written prompt or single dem
 
 Trace repeated failures to the decision that produced them and test the smallest edit that fixes it. Replace scattered bug-specific reminders with one clear verification rule; remove steps the model already performs reliably or move rarely needed detail into on-demand references.
 
-Rerun original and revised skills on the same cases, then test both on the held-out cases. Keep the original when gains are inconclusive or regressions outweigh improvements.
+Rerun original and revised skills on the same cases, then test both on the held-out cases. Keep the original when gains are inconclusive or regressions outweigh improvements. Before finalizing, separate genuine general clarifications (keep in the main skill) from workarounds for one model's quirks (isolate in a model-specific note or branch so future models start from a clean trunk).
 
 ## 4. Deliverable
 
