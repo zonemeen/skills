@@ -18,7 +18,7 @@ Use the host agent's question and image-viewing tools for `ask_question` and `re
 
 Supports two operating modes:
 - **Mode A (0-to-1 Co-Design)**: From a rough idea, PRD, or codebase, run a high-leverage decision-tree interview and freeze a one-screen Architecture Blueprint before authoring the full specification, contracts, data models, capacity estimates, security controls, and runbooks.
-- **Mode B (Review & Upgrade Existing Draft)**: Score the draft against the 5-dimension 100-point rubric, surface architectural/contract gaps, and refactor it into a clean 90+ baseline specification.
+- **Mode B (Review & Upgrade Existing Draft)**: Diagnose architectural and contract gaps at the depth requested. For a full upgrade, score the draft and refactor it into a clean 90+ baseline specification.
 
 ---
 
@@ -31,8 +31,12 @@ Follow [zero-to-one-guide.md](./references/zero-to-one-guide.md) strictly:
 3. **Blueprint Freeze Gate (mandatory)**: Before writing the full specification or drawing diagrams, present a concise one-screen **Architecture Blueprint Confirmation** (scope/ownership/scale, confirmed language & framework, architecture/SSOT/lifecycle, planned contracts, storage model, ADRs, planned diagrams) and wait for user sign-off or tweaks to prevent costly rework.
 
 ### Mode B — Review & Upgrade an Existing Draft
+For a **brief diagnostic review**, use the [rubric](./references/spec-rubric-and-outline.md) internally. Give one short bullet per consequential finding, with up to three sentences covering the conflict, one recommended fix, and one check that would expose a violation. Match the check to the scope of the guarantee (e.g., check every request when the deadline applies to every request). Include scores only on request. For a review-only request, stop after the findings.
+
+**Full review or upgrade**
+
 1. **Score & diagnose first**: Grade the draft using the 5-dimension 100-point rubric in [spec-rubric-and-outline.md](./references/spec-rubric-and-outline.md), summarizing score, strengths, and concrete flaws (race conditions, contract mismatches, missing capacity math, missing ADRs, security gaps).
-2. **Align upgrade scope**: Use `ask_question` one question at a time to confirm any unstated upgrade boundaries (target audience, expected scale, fix depth, historical-baggage cleanup policy).
+2. **Align upgrade scope**: When an upgrade is requested, use `ask_question` one question at a time to confirm any unstated upgrade boundaries (target audience, expected scale, fix depth, historical-baggage cleanup policy).
 
 ---
 

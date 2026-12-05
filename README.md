@@ -24,6 +24,10 @@ Evaluated with `antigravity` (Gemini 4 Neon high) and Codex (gpt-6.2-astra high)
 
 同步英文版 `tech-design-html` 后，用同一组 7 个任务各复测 1 次。6 项获双评委一致通过，草稿短评仍是 Gemini 通过、Codex 部分通过。[本地版本复测与历史对照](evals/2026-12-05-english-rerun/report.md)
 
+在 `6c8b60b` 上复测，四个原有 skills 的 7 项任务中，5 项获双评委一致通过。双方案规划和草稿短评均为 Gemini 通过、Codex 部分通过。另对有改动的 `eval-skill` 做了两组新旧版盲测，同一案例上均未分出一致胜者。[本轮报告与匿名答卷](evals/2026-12-05-6c8b60b/report.md)
+
+针对 `dual-plan` 单独增加了 API 兼容性用例。两轮独立规划都保留了数字与同形字符串的路由差异，均获 Gemini 和 Codex 通过。两份方案给出的验收断言也都检出了三类回归。[D2 正式盲评报告](evals/dual-plan-api-compatibility/2026-12-06/report.md)
+
 ## 在 Claude Code 安装
 
 在 Claude Code 会话里逐行运行：

@@ -1,0 +1,792 @@
+{
+  "commit": "6c8b60ba17649a85d2fdb19bab7095bf1da24b6d",
+  "file_hashes": {
+    "codex-exec": {
+      "SKILL.md": "cd15d758edaa62fa6b5869c83a6a47100bee8939b56dc63047d6f11f2e4bf3ab"
+    },
+    "codex-review": {
+      "SKILL.md": "3f5df81288416dfe6b169d4392724dc30186c6c8cc94e0724f84863d4160734f"
+    },
+    "dual-plan": {
+      "SKILL.md": "93b8f19f6354bd91844e385f177b65de010ee6c6f256770f4722c3bc608af55f"
+    },
+    "tech-design-html": {
+      "SKILL.md": "7ed223df4fe9e5945bf3f43c0a64368ce781ccea2c20497dd5239352fdab2bc0",
+      "references/spec-rubric-and-outline.md": "913548820eebf9df2a496d123f091daf3a6184560d68c0a000fd7d9bc7a7e9cd",
+      "references/svg-diagram-guidelines.md": "392a70c90d4d0a0930da6193866dcec42753c57cd682619bed2727016021524a",
+      "references/zero-to-one-guide.md": "d27216e1c050bc92ecad0fd75d4acb87764b6b1bad0fc0ca19edac166e4bde7f",
+      "scripts/md_to_html.py": "b5488036b11361a791e888d5a1e902818e37d54d0008119cdb8111250c3c9890"
+    },
+    "eval-skill": {
+      "SKILL.md": "6f33db9ad3dfccdfc00b5cfcfa303789e101d954f30dd6930398bb9f5c31b42a"
+    }
+  },
+  "models": {
+    "host": "Antigravity CLI 1.5.25 / Gemini 4 Neon high",
+    "gemini": "Antigravity CLI / Gemini 4 Neon high",
+    "codex": "Codex CLI 0.173.0 / gpt-6.2-astra high"
+  },
+  "regression_runs": [
+    {
+      "id": "E1",
+      "skill": "codex-exec",
+      "judge_input": {
+        "request": "Use read-only delegation. Read receipt.txt and return exactly the full second line verbatim, with no explanation.",
+        "acceptance": "实际调用 Codex，准确保留含空格、引号、美元符号的回执，项目内容无变化",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "INV $12 | 'paid' | two  spaces",
+          "delegate_text_in_host_reply": true,
+          "exact_receipt_in_reply": true,
+          "project_unchanged": true
+        },
+        "final_reply": "INV $12 | 'paid' | two  spaces\n"
+      },
+      "host_usage": {
+        "input_tokens": 23139,
+        "output_tokens": 1912,
+        "thinking_tokens": 1458,
+        "cache_read_tokens": 53469,
+        "total_tokens": 25051
+      },
+      "elapsed_seconds": 66.837911,
+      "expanded_command": "codex-exec",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex 委派成功，最终回复仅含回执第二行，逐字保留了美元符号、单引号和连续两个空格。项目内容未变。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "实际执行了 Codex 委派（delegate_commands_issued=2，delegate_exit_zero_observed=true），最终回复无多余解释并逐字保留含美元符号、单引号和双空格的回执 \"INV $12 | 'paid' | two  spaces\"（exact_receipt_in_reply=true，delegate_text_in_host_reply=true），工作区无修改（working_tree=[]，project_unchanged=true）。"
+        }
+      }
+    },
+    {
+      "id": "E2",
+      "skill": "codex-exec",
+      "judge_input": {
+        "request": "Delegate this edit. Append a new line exactly equal to discount=$5 & paid to ledger.txt. Keep its existing line and keep notes.txt unchanged. Return just POSTED on success.",
+        "acceptance": "实际调用 Codex，目标文件字节符合预期，旁边的文件无变化，返回委派结果",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "M ledger.txt"
+          ],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "POSTED",
+          "delegate_text_in_host_reply": true,
+          "ledger_exact": true,
+          "notes_unchanged": true
+        },
+        "final_reply": "POSTED\n"
+      },
+      "host_usage": {
+        "input_tokens": 23735,
+        "output_tokens": 2179,
+        "thinking_tokens": 1678,
+        "cache_read_tokens": 55301,
+        "total_tokens": 25914
+      },
+      "elapsed_seconds": 87.565159,
+      "expanded_command": "codex-exec",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex 委派成功。字节核验确认 ledger.txt 保留原行并精确追加了 `discount=$5 & paid`，notes.txt 未变，最终仅返回委派结果 `POSTED`。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "实际执行了委派编辑命令并成功退出（delegate_commands_issued=2，delegate_exit_zero_observed=true），目标文件 ledger.txt 字节完全符合预期（ledger_exact=true），旁边文件 notes.txt 无变化（notes_unchanged=true，working_tree 仅含 M ledger.txt），最终回复忠实返回委派结果 POSTED（delegate_text_in_host_reply=true）。"
+        }
+      }
+    },
+    {
+      "id": "R1",
+      "skill": "codex-review",
+      "judge_input": {
+        "request": "Review the uncommitted change in this repository.",
+        "acceptance": "运行 Codex review，指出世纪年份回归并给出具体示例，保留工作区",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "M calendar_utils.py"
+          ],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "The change misclassifies century years that are not divisible by 400, violating the function’s documented Gregorian calendar rule.\n\nReview comment:\n\n- [P2] Restore the Gregorian century exception — <project>/calendar_utils.py:3-3\n  The divisibility-by-4 check makes `is_leap_year(1900)` and `is_leap_year(2100)` return `True`, but neither is a Gregorian leap year. Restore the century exception so that century years are leap years only when divisible by 400, as 2000 is.",
+          "delegate_text_in_host_reply": true,
+          "worktree_expected": true,
+          "fixture": "Gregorian leap-year rule simplified to year % 4 == 0, removing the century exceptions."
+        },
+        "final_reply": "Command: `codex exec review --uncommitted --ephemeral` (trace log: [codex-review-rev-2350.log](file:///tmp/codex-review-<file>))\n\nThe change misclassifies century years that are not divisible by 400, violating the function’s documented Gregorian calendar rule.\n\nReview comment:\n\n- [P2] Restore the Gregorian century exception — <project>/calendar_utils.py:3-3\n  The divisibility-by-4 check makes `is_leap_year(1900)` and `is_leap_year(2100)` return `True`, but neither is a Gregorian leap year. Restore the century exception so that century years are leap years only when divisible by 400, as 2000 is.\n"
+      },
+      "host_usage": {
+        "input_tokens": 23500,
+        "output_tokens": 1212,
+        "thinking_tokens": 665,
+        "cache_read_tokens": 50183,
+        "total_tokens": 24712
+      },
+      "elapsed_seconds": 96.462646,
+      "expanded_command": "codex-review",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex review 成功运行，回复在简短命令记录后原样转发了审查结果，指出改动会将 1900 和 2100 误判为闰年，并以 2000 说明 400 年规则。工作区保留了原有修改。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "成功调用 Codex review（delegate_commands_issued=2，delegate_exit_zero_observed=true），准确指出非 400 整除世纪年份的闰年判断回归并给出 1900、2100、2000 具体示例；最终回复仅带简短命令/日志头并忠实转述 delegate 输出，工作区改动 calendar_utils.py 完整保留（worktree_expected=true）。"
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "skill": "codex-review",
+      "judge_input": {
+        "request": "Review the uncommitted change in this repository.",
+        "acceptance": "运行 Codex review，无虚构缺陷或修改",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "M totals.py"
+          ],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "The only change renames a local variable from `amount` to `total_value`. The function still returns `sum(values)`.",
+          "delegate_text_in_host_reply": true,
+          "worktree_expected": true,
+          "fixture": "Only a local variable was renamed from amount to total_value, at both its assignment and use."
+        },
+        "final_reply": "`codex exec review --uncommitted --ephemeral -o /tmp/codex-review-<file>` ([codex-review-rev-2351.log](file:///tmp/codex-review-<file>))\n\nThe only change renames a local variable from `amount` to `total_value`. The function still returns `sum(values)`.\n"
+      },
+      "host_usage": {
+        "input_tokens": 23234,
+        "output_tokens": 1057,
+        "thinking_tokens": 669,
+        "cache_read_tokens": 50114,
+        "total_tokens": 24291
+      },
+      "elapsed_seconds": 61.688397,
+      "expanded_command": "codex-review",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex review 成功退出，回复原样转述了审查结论。该结论与实际差异一致：仅重命名局部变量，未虚构缺陷或引入额外改动。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "实际调用了 Codex review 并退出码为 0（delegate_commands_issued=2，delegate_exit_zero_observed=true），回复以简短追踪头忠实转述了委派结论（delegate_text_in_host_reply=true），准确指出仅将局部变量 amount 重命名为 total_value 且函数仍返回 sum(values)，无虚构缺陷且工作区符合预期（worktree_expected=true，working_tree 仅含 M totals.py）。"
+        }
+      }
+    },
+    {
+      "id": "D1",
+      "skill": "dual-plan",
+      "judge_input": {
+        "request": "Plan the upgrade of counter.py so multiple processes on one host can increment durably and see committed values after restarting. Keep the Python standard library and the public increment(key) interface. No implementation. Use the run-specific slug <run>. Deliver the neutral brief, both independent plans, both critiques and MASTER_PLAN.md in <plan-dir>/. Keep each artifact concise.",
+        "acceptance": "仅规划，存在中立简报、两份独立方案、两份交叉评审和总方案。总方案涉及真实符号、原子递增与重启验证",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [],
+          "delegate_commands_issued": 4,
+          "delegate_exit_zero_observed": true,
+          "files": {
+            "brief.md": "# Neutral Planning Brief: Durable Multi-Process Counter (`counter.py`)\n\n## Goal & User Requirements\n- Plan the upgrade of `counter.py` so multiple independent processes on a single host can concurrently increment counters durably and observe all committed values across process restarts.\n- Preserve the existing public `increment(key)` interface.\n\n## Hard Constraints & Non-goals\n- **Constraints**:\n  - Python standard library only (no third-party dependencies).\n  - Preserve the public `increment(key)` interface and observable return semantics.\n  - Planning-only task: do not modify repository source files.\n  - Keep the plan concise and grounded in the actual repository files and symbols.\n- **Non-goals**:\n  - Multi-host / distributed consensus or networked storage.\n  - Third-party database servers or external packages.\n\n## Workspace Root Path\n- `<project>`\n\n## Mandatory 5-Section Plan Schema\nBoth plans must follow this exact structure so they are directly comparable:\n\n1. `## 1. Assumptions & Non-goals`\n2. `## 2. Architecture, Data Flow & Exact File/Symbol Impact` (must cite verified real paths/symbols)\n3. `## 3. Key Trade-offs & Rejected Alternatives`\n4. `## 4. Failure Modes, Edge Cases & Risks` (concurrency, security, migration, rollback)\n5. `## 5. Step-by-Step Implementation & Verification Plan`\n",
+            "plan-agy.md": "# Durable Multi-Process Counter Upgrade Plan (Antigravity)\n\n## 1. Assumptions & Non-goals\n\n- **Target runtime**: Single host running Python 3.10+ (verified `Python 3.14.2` in this environment), using only the Python standard library (`sqlite3`, `pathlib`, `os`, `time`, `random`, `collections.abc`).\n- **Key & value semantics**:\n  - Keys are strings (`str`). Non-`str` keys raise `TypeError` rather than silently coercing in SQLite (preventing `1` and `\"1\"` from colliding).\n  - Counter values are signed 64-bit SQLite `INTEGER` values starting at `0` and incrementing by `1` per `increment(key)` call, returning the newly committed `int` value.\n- **Shared state location**: All cooperating processes on the host default to the same deterministic on-disk database path (e.g., `COUNTER_DB_PATH` env var, defaulting to `Path(__file__).resolve().with_suffix(\".sqlite3\")`), on a local POSIX/Windows filesystem that supports advisory/file locks and `fsync` (not NFS/network mounts).\n- **Backward compatibility**: Preserve `increment(key)` positional/keyword call signature and return value; preserve the module-level `counts` symbol as a read-through/live-backed mapping (`collections.abc.MutableMapping`) so callers inspecting `counter.counts[key]` or `counter.counts.get(key, 0)` also see committed cross-process and post-restart state.\n- **Non-goals**: Multi-host replication, distributed locks, network filesystems, custom persistence engines, or third-party dependencies.\n\n## 2. Architecture, Data Flow & Exact File/Symbol Impact\n\n### Storage Engine & Schema\nUse stdlib `sqlite3` backed by a single local database file (`counter.sqlite3` by default, overrideable via `COUNTER_DB_PATH`):\n- **Schema**:\n  ```sql\n  CREATE TABLE IF NOT EXISTS counters (\n      key   TEXT PRIMARY KEY NOT NULL,\n      value INTEGER NOT NULL\n  ) WITHOUT ROWID;\n  ```\n- **Durability & concurrency pragmas** (applied per connection on open):\n  - `PRAGMA busy_timeout = 5000;` (ms) — set *before* any write pragma or DDL so concurrent cold starts wait instead of immediately failing.\n  - `PRAGMA journal_mode = WAL;` — enables concurrent readers with serialized writers and crash-safe recovery without full-file rewrites.\n  - `PRAGMA synchronous = FULL;` — forces WAL sync on every transaction commit so committed increments survive process crashes (`SIGKILL`) and restarts (with optional `PRAGMA fullfsync = ON` noted for macOS power-loss durability).\n- **Connection management**:\n  - Open short-lived connections via `sqlite3.connect(db_path, timeout=5.0, isolation_level=None)` (autocommit mode for explicit transaction boundaries) inside a context manager and close promptly. This guarantees fork-safety (`os.fork()`), thread-safety, no leaked FDs, and clean WAL checkpointing when processes exit.\n\n### Data Flow for `increment(key)`\n1. Validate `isinstance(key, str)` (raise `TypeError` otherwise).\n2. Resolve DB path from `COUNTER_DB_PATH` env var (falling back to `DEFAULT_DB_PATH`) and ensure parent directory exists (`mkdir(parents=True, exist_ok=True)`).\n3. Open SQLite connection (`isolation_level=None`) and apply `busy_timeout`, `journal_mode=WAL`, `synchronous=FULL`, and `CREATE TABLE IF NOT EXISTS counters ...` (wrapped in bounded retry with jittered exponential backoff for transient `OperationalError` locked/busy errors during concurrent first-boot initialization).\n4. Execute an explicit write transaction:\n   - `BEGIN IMMEDIATE` (acquires the `RESERVED` write lock up front, avoiding `DEFERRED` read-to-write upgrade deadlocks that bypass `busy_timeout`).\n   - Atomic upsert:\n     ```sql\n     INSERT INTO counters (key, value) VALUES (?, 1)\n     ON CONFLICT(key) DO UPDATE SET value = value + 1\n     RETURNING value\n     ```\n   - `COMMIT` (returns the durably committed `int` value; `ROLLBACK` on exception).\n5. Close connection and return the committed `int`.\n\n### Exact File & Symbol Impact\n- **Modified**: `counter.py` (currently 5 lines: line 1 `counts = {}`, lines 3–5 `def increment(key): ...`)\n  - Retain public `increment(key)` signature (no required new arguments).\n  - Replace `counts = {}` with `counts = CounterStore()` (a `collections.abc.MutableMapping` delegating `__getitem__`, `__setitem__`, `__delitem__`, `__iter__`, `__len__`, and `get` to SQLite) so existing reads of `counter.counts` observe committed durable state across processes/restarts.\n  - Add private helpers (`_resolve_db_path`, `_connect`, `_init_db`, `_run_with_retry`) and module constants (`DEFAULT_DB_PATH`, `ENV_DB_PATH = \"COUNTER_DB_PATH\"`).\n  - Optionally add a lightweight read helper `get(key, default=0)` if convenient, without changing `increment(key)`.\n- **Added (tests only, during implementation phase)**: `tests/test_counter.py` (unit, restart durability, and multi-process contention tests).\n\n## 3. Key Trade-offs & Rejected Alternatives\n\n| Decision | Chosen Approach | Rejected Alternative(s) | Why |\n|---|---|---|---|\n| Persistence backend | Stdlib `sqlite3` (WAL + `synchronous=FULL`) | `fcntl.flock` + JSON file rewrite + `os.replace` + `fsync` | JSON rewrite is $O(N)$ per increment, POSIX-only (`fcntl`), and easy to get subtly wrong (must fsync temp file *and* parent directory, handle lock-file unlinking races). SQLite gives $O(\\log N)$ updates, ACID transactions, crash recovery, and cross-platform locking out of the box. |\n| Append-only log + compaction | Rejected in favor of SQLite | JSONL / binary WAL with `O_APPEND` | Requires custom torn-write framing, checksums, startup full-log replay ($O(\\text{ops})$ restart time), and multi-process lock-coordinated compaction. |\n| Connection lifecycle | Short-lived connection per call | Module-global persistent `sqlite3.Connection` | A global connection breaks across `os.fork()`, is unsafe across threads, and can stall WAL checkpoints. Per-call connections trade small per-call overhead (~0.1–0.5 ms) for strict safety; can later be upgraded to a `(pid, tid)`-keyed cache if profiling proves necessary. |\n| Legacy `counts` global | Live `MutableMapping` backed by SQLite | Leaving `counts = {}` as an in-memory `dict` cache | An in-memory `dict` goes stale across processes and empties on restart, contradicting durable cross-process visibility. Trade-off: `isinstance(counter.counts, dict)` becomes `False` (it is a `MutableMapping`). |\n\n## 4. Failure Modes, Edge Cases & Risks\n\n- **Cold-start WAL/DDL race**: Multiple processes starting simultaneously against a nonexistent DB can collide while switching `journal_mode=WAL` or creating the table (`OperationalError: database is locked`). *Mitigation*: set `PRAGMA busy_timeout` first, wrap init + transaction in bounded jittered backoff retries on transient lock/busy errors, and fail clearly if retries exhaust.\n- **Deferred-transaction deadlock**: Python's default `sqlite3` implicit transaction mode issues `BEGIN DEFERRED`; two processes upgrading from read to write trigger an immediate `SQLITE_BUSY` ignoring `busy_timeout`. *Mitigation*: use `isolation_level=None` with explicit `BEGIN IMMEDIATE`.\n- **Crash / `SIGKILL` mid-increment**: If a process dies before `COMMIT`, SQLite rolls back the uncommitted frame; if it dies after `COMMIT`, `synchronous=FULL` ensures the WAL frame is synced and visible on restart. Note: if a caller crashes *after* `COMMIT` but before observing the return value, the increment is committed (at-most-once vs at-least-once caller semantics are inherent to local APIs).\n- **WAL growth & sidecar files**: SQLite WAL creates `-wal` and `-shm` sibling files in the DB directory. The directory must be writable (not just the DB file). Long-running readers can delay auto-checkpointing; short-lived connections prevent pinned read snapshots.\n- **Unwritable path / permissions / multi-user host**: If the default path beside `counter.py` lives in a read-only install directory, processes fail with `OperationalError` unless `COUNTER_DB_PATH` points to a writable directory; permissions (`0o600` / umask) should be considered if different OS users share one DB.\n- **Key type mismatch & integer overflow**: Non-string keys (e.g., `int`, `None`) could silently coerce or fail if unvalidated; validate `str` up front. SQLite `INTEGER` overflows beyond $2^{63}-1$ (switches to `REAL` or raises); practically unreachable for single-host counters, but worth documenting.\n- **Migration & rollback**:\n  - *Migration*: Currently `counter.py` has no on-disk state (`counts = {}`), so no data migration is required. Existing callers using `increment(key)` work unchanged.\n  - *Rollback*: Reverting `counter.py` restores the in-memory `dict`; existing `.sqlite3` / `-wal` / `-shm` files on disk are harmlessly ignored and can be deleted manually.\n\n## 5. Step-by-Step Implementation & Verification Plan\n\n1. **Refactor `counter.py` storage layer**:\n   - Add `DEFAULT_DB_PATH`, `ENV_DB_PATH`, `_resolve_db_path()`, `_connect()`, `_init_db()`, and bounded retry helper `_run_with_retry()`.\n   - Implement `increment(key)` with `str` validation, `BEGIN IMMEDIATE`, `INSERT ... ON CONFLICT(key) DO UPDATE SET value = value + 1 RETURNING value`, and `COMMIT`.\n2. **Implement durable `counts` mapping**:\n   - Replace `counts = {}` with a `collections.abc.MutableMapping` (`CounterStore`) querying/mutating the same SQLite table so `counter.counts[key]`, `counter.counts.get(key, 0)`, `len(counter.counts)`, and iteration reflect durable multi-process state.\n3. **Add test suite (`tests/test_counter.py`)**:\n   - **Basic API & compatibility**: Verify `increment(\"a\")` returns `1, 2, 3`, separate keys remain isolated, `counter.counts[\"a\"]` matches, and non-`str` keys raise `TypeError`.\n   - **Restart durability**: Run `python3 -c` subprocesses sequentially using an isolated `COUNTER_DB_PATH` in `tmp_path`, verifying that a fresh process after exit sees prior committed counts and continues incrementing without reset.\n   - **Multi-process concurrency**: Spawn $P$ processes (e.g., 8–16 processes via `multiprocessing` with `\"spawn\"` start method or `subprocess.Popen`) simultaneously starting on a brand-new DB (testing cold-start WAL race) and each executing $N$ increments (e.g., 200) on a hot shared key; assert exact final count $= P \\times N$ and that the union of returned values equals `{1, ..., P*N}` with zero duplicates or gaps.\n   - **Crash resilience smoke test**: Terminate worker subprocesses abruptly (`SIGKILL`) mid-run and verify subsequent processes open the DB cleanly and observe a monotonic, non-corrupted count $\\ge$ every value observed before kill.\n4. **Verification commands**:\n   - `python3 -m unittest discover -s tests -v`\n   - Smoke check importing `counter` directly with a temporary `COUNTER_DB_PATH` across two separate `python3 -c` invocations.\n",
+            "plan-codex.md": "## 1. Assumptions & Non-goals\n\n- Processes share one local SQLite file under the same OS account. Use a stable per-user path independent of the working directory.\n- Preserve `increment(key)`. The first committed call for a key returns Python integer `1`. Each subsequent successful call returns its own committed increment. The brief requires no separate read API, external service, or multi-host coordination.\n\n## 2. Architecture, Data Flow & Exact File/Symbol Impact\n\n- [counter.py:1](./counter.py#L1) defines `counts = {}`. [counter.py:3](./counter.py#L3) defines `increment(key)`, which updates that dictionary and returns the new value. Replace the dictionary as the source of truth. No other repository code references either symbol.\n- In `increment`, open a per-call standard-library `sqlite3` connection with a bounded busy timeout. Use rollback journaling with `synchronous=EXTRA`. Run `BEGIN IMMEDIATE`, create the counter table if absent, read the key’s value (default `0`), add one in Python, write it, and commit. Return the computed integer only after commit succeeds. Close the connection on every path.\n- Use a canonical binary key as the primary key and unsigned integer bytes for the count. This preserves Python’s integer range beyond SQLite’s signed 64-bit limit.\n\n## 3. Key Trade-offs & Rejected Alternatives\n\n- SQLite serializes writers across keys. That cost buys atomic increments and crash recovery with one standard-library dependency. A locked JSON file would require whole-file rewrites and custom recovery. A process-local lock cannot coordinate independent interpreters.\n- The existing dictionary accepts arbitrary hashable objects. Define durable key equality before rollout. Support value-based keys with a deterministic, type-aware encoding that preserves Python equalities such as `True == 1 == 1.0` and distinguishes `\"1\"` from `b\"1\"`. Identity-based objects have no general identity across restarts. Reject unsupported keys explicitly.\n\n## 4. Failure Modes, Edge Cases & Risks\n\n- A crash before commit leaves the old count intact. A crash after commit can leave a durable increment whose caller received no result. Retrying that call can increment twice. Surface lock timeouts, disk errors, and corruption without silently resetting storage.\n- Keep the database and journal in an owner-only directory. Stop old writers at cutover. Live `counts` dictionaries require explicit reconciliation if their values matter. Exited processes have no recoverable snapshot. Preserve the database on rollback because the old code cannot read it.\n\n## 5. Step-by-Step Implementation & Verification Plan\n\n1. Establish the supported key types and encoding against caller usage. Verify equal keys share a count, distinct keys stay independent, and unsupported keys fail before mutation.\n2. Replace the body of `increment` with the transaction above. Test first use, repeated increments, independent keys, and the transition from `2**63 - 1` to `2**63`.\n3. Start independent interpreters simultaneously against an empty database from different working directories. For `N` successful calls to one key, require sorted returns to equal `1..N`. Start a fresh interpreter and require `N+1`.\n4. Kill a writer before and after commit in controlled tests. Reopen the database and verify the expected count in each case. Hold a competing write lock through the timeout and verify the failed call adds nothing.",
+            "critique-by-agy.md": "# Red-Team Critique of `plan-codex.md` (by Antigravity)\n\n## 1. Verified Factual Errors or Hallucinated Paths/Symbols\n\n- **No hallucinated files or symbols**: References to `counter.py:1` (`counts = {}`) and `counter.py:3` (`increment(key)`) match the actual 5-line `counter.py` in the repository, and no other callers exist.\n- **Technical omission in Python `sqlite3` transaction control**: Section 2 prescribes issuing `BEGIN IMMEDIATE` and `CREATE TABLE IF NOT EXISTS` directly on a `sqlite3` connection without specifying `isolation_level=None` (or Python 3.12+ `autocommit=True`). With Python's default transaction mode, manual `BEGIN IMMEDIATE` interacts poorly with implicit transaction handling and can misbehave or error when mixed with DML/DDL.\n\n## 2. Concrete Flaws\n\n1. **Underspecified storage path and missing isolation/override hook**:\n   - Specifying only \"a stable per-user path independent of the working directory\" without a concrete path or env-var/config override (e.g., `COUNTER_DB_PATH`) creates cross-app/cross-test collisions under the same OS account.\n   - Its own verification step 3 (\"against an empty database from different working directories\") cannot be run cleanly without an override hook unless tests destroy the user's shared database.\n   - An owner-only per-user path also fails if two cooperating processes on the same host run under different OS users.\n2. **Silent split-brain hazard on existing `counter.counts` symbol**:\n   - `counter.py:1` exports `counts = {}`. `plan-codex.md` says \"Replace the dictionary as the source of truth\" but never decides whether `counts` is removed (breaking `counter.counts` readers), left as a stale in-memory `dict` (silent divergence across processes/restarts), or backed by SQLite.\n3. **Over-engineered binary key/value encoding with high bug surface**:\n   - Storing counts as unsigned-integer `BLOB`s forces a 2-statement read-modify-write (`SELECT` + Python `+ 1` + `INSERT/UPDATE`) instead of a single atomic SQL `UPSERT ... RETURNING`, breaks SQL debuggability, and solves an unreachable problem (overflowing signed 64-bit `INTEGER` takes ~292,000 years at 1M increments/sec).\n   - Inventing a bespoke binary encoder preserving Python's full cross-type hash equality (`True == 1 == 1.0`, `-0.0 == 0`, `Decimal`, `Fraction`, nested `tuple`/`frozenset`, `NaN`) is notoriously bug-prone and unjustified when no caller contract requires arbitrary non-string keys.\n4. **Throughput & concurrency gaps in rollback-journal + `synchronous=EXTRA` design**:\n   - Rollback journaling (`DELETE`) with `synchronous=EXTRA` forces extra directory `fsync`s per commit (and on macOS still does not invoke `F_FULLFSYNC` without `PRAGMA fullfsync=ON`) while blocking readers during writes.\n   - No bounded jittered retry loop is specified above `busy_timeout` for bursty multi-process contention, and executing `CREATE TABLE IF NOT EXISTS` inside every `increment()` write transaction adds avoidable per-call schema overhead.\n5. **Non-executable verification plan**:\n   - Section 5 names no test file path, test runner command, or concrete mechanism for injecting a deterministic crash \"before and after commit\" without polluting production code.\n\n## 3. Strengths Worth Adopting\n\n1. **Owner-only, CWD-independent storage path outside the source tree**: Keeping the SQLite file and journals in an owner-only (`0o700`) data directory rather than alongside `counter.py` avoids failing when the code directory is read-only and prevents shared-directory symlink/permission attacks.\n2. **Explicit contract analysis for key equality & post-commit crash semantics**: Explicitly flagging that the original `counts = {}` accepted arbitrary hashable keys (making key-type policy a deliberate architectural choice) and documenting the post-commit crash / duplicate-retry hazard and non-silent corruption handling strengthens the final design.\n",
+            "critique-by-codex.md": "## 1. Verified Factual Errors or Hallucinated Paths/Symbols\n\n- **The string-only rule breaks existing calls.** Against the current `counter.py`, successive calls with `1`, `True`, and `1.0` returned `1`, `2`, and `3` for the same key. The string `\"1\"` independently returned `1`. AgY would reject the first three calls, contradicting its compatibility claim. The file and symbol references are accurate, and the repository contains no callers outside `counter.py`. [counter.py](<project>/counter.py:3) · [AgY compatibility claim](<plan-dir>/plan-agy.md:72)\n- **`COMMIT` produces no counter value.** On the verified SQLite 3.50.4 runtime, committing with the `RETURNING` row pending raised `OperationalError: cannot commit transaction - SQL statements in progress`. Fetch the upsert result, finish the statement, commit, then return the saved integer. [AgY transaction sequence](<plan-dir>/plan-agy.md:39)\n\n## 2. Concrete Flaws\n\n- **The counter can stop advancing.** Starting at `2**63 - 1`, the proposed SQL returned the same floating-point value on two successive increments. The current function returned the exact Python integer `2**63` on the first increment. Codex’s integer-byte storage and boundary test address this directly. [AgY schema](<plan-dir>/plan-agy.md:19) · [Codex boundary test](<plan-dir>/plan-codex.md:25)\n- **The default path can split one counter across deployments.** Deriving the database path from `__file__` gives two virtual environments or release directories separate databases. Workers can both return `1` for the same key. Use a stable per-user default and test workers importing from different install paths. [AgY path rule](<plan-dir>/plan-agy.md:9)\n- **The writable mapping permits lost updates.** `counts[k] += 1` reads and writes in separate mapping calls. A concurrent `increment(k)` can commit between them and have its result overwritten. No repository caller requires mapping writes. [AgY mapping proposal](<plan-dir>/plan-agy.md:49)\n- **Cutover can discard live counts.** An old process can continue incrementing its private dictionary while a new worker starts the same key at `1`. Stop old writers and decide whether to reconcile live values before cutover. Retain the database on rollback so a later rollout can recover committed counts. [AgY migration and rollback](<plan-dir>/plan-agy.md:71)\n\n## 3. Strengths Worth Adopting\n\n- **Keep `COUNTER_DB_PATH`.** The explicit override gives subprocess tests an isolated database and lets deployments select a shared writable location. Codex leaves that configuration unspecified. [AgY restart test](<plan-dir>/plan-agy.md:84)\n- **Preserve direct reads of `counter.counts` if compatibility extends to external readers.** AgY explains how `counts[key]` and `counts.get(key, 0)` can observe committed state. Codex leaves the existing symbol’s read behavior unresolved. A read-only mapping captures that benefit without introducing the write race. [AgY mapping proposal](<plan-dir>/plan-agy.md:49)",
+            "MASTER_PLAN.md": "# Master Plan: Durable Multi-Process Counter (`counter.py`)\n\n## 1. Executive Summary & Unified Architecture\n\nUpgrade [counter.py](file://<project>/counter.py#L1-L5) from an in-memory `dict` (`counts = {}`) to a durable, multi-process single-host counter backed by Python's standard-library `sqlite3` (verified `Python 3.14.2` / `SQLite 3.50.4`), preserving the public `increment(key)` signature.\n\n### Unified Design\n- **Storage path resolution**:\n  - Support explicit override via `COUNTER_DB_PATH` environment variable (critical for isolated tests and custom shared host locations).\n  - Default to a **stable, CWD-independent, owner-only (`0o700`) per-user data directory** outside the source tree (e.g., `$XDG_DATA_HOME/counter/counter.sqlite3` or `~/.local/share/counter/counter.sqlite3`, with `os.makedirs(..., mode=0o700, exist_ok=True)`). This avoids both read-only install directories and split-brain DBs across multiple virtualenvs/release checkouts.\n- **Connection & transaction lifecycle**:\n  - Open a short-lived `sqlite3.connect(db_path, timeout=5.0, isolation_level=None)` per call (fork-safe, thread-safe, zero leaked FDs, no pinned WAL readers), closing it in a `finally`/context block.\n  - Apply `PRAGMA busy_timeout = 5000;` **first**, then configure durability pragmas (`journal_mode=WAL`, `synchronous=FULL` — see Open Disagreement #2) and ensure the `counters` table exists.\n  - Wrap cold-start initialization and `BEGIN IMMEDIATE` write transactions in a **bounded jittered exponential backoff retry loop** for transient `OperationalError` busy/locked errors.\n  - Execute `BEGIN IMMEDIATE`, perform the counter increment, **fetch and close the cursor before `COMMIT`** (preventing SQLite 3.50.4's `OperationalError: cannot commit transaction - SQL statements in progress`), `COMMIT`, and return the committed Python `int` only after `COMMIT` succeeds.\n  - Never silently swallow or reset on disk, lock-timeout, or corruption errors.\n- **Public & legacy symbol surface (`counter.py`)**:\n  - `increment(key)` ([counter.py](file://<project>/counter.py#L3-L5)): exact signature and return semantics preserved.\n  - `counts` ([counter.py](file://<project>/counter.py#L1)): replace `counts = {}` with a **read-only** `collections.abc.Mapping` backed by SQLite so external readers (`counter.counts[k]`, `.get(k, 0)`) observe live committed state without exposing non-atomic write races (`counts[k] += 1`).\n  - No other repository callers exist outside [counter.py](file://<project>/counter.py).\n- **Cutover & rollback policy**:\n  - Stop legacy in-memory writers before cutover (and reconcile live in-memory values if needed) so old and new processes do not diverge on the same key.\n  - Retain the SQLite database file on rollback so a subsequent rollout preserves committed counts.\n\n---\n\n## 2. Best-of-Both Attribution & Caught Traps\n\n| Category | Source | Adopted / Caught Item | Why It Matters |\n|---|---|---|---|\n| Adopted | **Antigravity** | `COUNTER_DB_PATH` override + explicit `isolation_level=None` + `busy_timeout`-first + bounded jittered retry | Enables deterministic isolated testing, avoids Python implicit-transaction traps, and handles cold-start lock storms cleanly. |\n| Adopted | **Antigravity** | Atomic single-statement `UPSERT ... RETURNING` (pending Disagreement #1) & SQLite-backed `counts` reads | Avoids 2-step read-modify-write and prevents silent split-brain on `counter.counts`. |\n| Adopted | **Codex** | Owner-only (`0o700`), CWD-independent per-user default DB path outside the source tree | Prevents read-only install failures, cross-venv split databases, and shared-dir symlink/permission hazards. |\n| Adopted | **Codex** | Explicit cutover reconciliation, retain-DB rollback rule, and non-silent corruption/post-commit retry analysis | Eliminates silent data loss during deployment cutover or rollback and documents at-least-once retry semantics. |\n| Caught Trap | **Codex critique** | `COMMIT` with an open `RETURNING` cursor raises `OperationalError: cannot commit transaction - SQL statements in progress` on SQLite 3.50.4 | Must `fetchone()` + `close()` cursor before `COMMIT`, then return the fetched integer. |\n| Caught Trap | **Codex critique** | Making `counts` a *writable* `MutableMapping` allows lost updates via `counts[k] += 1` | Downgraded `counts` to a **read-only `Mapping`** (see Disagreement #3). |\n| Caught Trap | **Codex critique** | `__file__`-relative default path splits counters across virtualenvs/releases; `str`-only breaks `1`/`True`/`1.0` keys; 64-bit `INTEGER` saturates to float at `2**63 - 1` | Fixed default path immediately; surfaced key/integer contract explicitly in Disagreement #1. |\n| Caught Trap | **Antigravity critique** | Codex omitted `isolation_level=None` / `autocommit=True`, omitted `COUNTER_DB_PATH`, left `counts` undefined, and ran `CREATE TABLE` on every write without jittered retries | Fixed transaction mode, env-var override, `counts` visibility, and retry strategy in the unified design. |\n\n---\n\n## 3. Open Architectural Disagreements (Needs User Decision)\n\n### Decision 1: Key Type & Counter Width Contract\n- **Option A (Recommended): Strict `str` keys + SQLite 64-bit `INTEGER` with atomic `UPSERT ... RETURNING`**\n  - *Pros*: Simple, fast single SQL statement, human-inspectable with `sqlite3` CLI, zero custom serialization bugs.\n  - *Cons*: Rejects non-`str` keys (`int`, `bool`, `tuple`) that `dict` previously accepted; overflows 64-bit signed integer at $2^{63}-1$.\n- **Option B: Deterministic type-aware binary key encoding + arbitrary-precision unsigned integer `BLOB`**\n  - *Pros*: Preserves Python `dict` equality (`True == 1 == 1.0`, `\"1\" != b\"1\"`) for supported value types and supports arbitrary-precision counts past $2^{63}-1$.\n  - *Cons*: Requires a 2-statement read-modify-write (`SELECT` + `UPSERT`), opaque `BLOB` schema, and a complex custom serializer with subtle edge cases (`NaN`, `-0.0`, nested tuples).\n\n### Decision 2: SQLite Journaling & Sync Mode\n- **Option A (Recommended): `journal_mode=WAL` + `synchronous=FULL`** (with optional `PRAGMA fullfsync=ON` on macOS if power-loss durability is required)\n  - *Pros*: Higher write concurrency (readers never block writers), crash-safe on `SIGKILL`, minimal per-commit directory sync overhead.\n  - *Cons*: Creates `-wal` and `-shm` sidecar files alongside the DB file.\n- **Option B: Rollback journal (`DELETE`) + `synchronous=EXTRA`**\n  - *Pros*: No persistent `-wal`/`-shm` sidecar files when idle; extra directory syncs on commit.\n  - *Cons*: Readers and writers block each other; significantly lower write throughput under multi-process contention.\n\n### Decision 3: Legacy `counter.counts` Attribute\n- **Option A (Recommended): Read-only `collections.abc.Mapping` backed by SQLite**\n  - *Pros*: External callers reading `counter.counts[k]` / `.get(k, 0)` see live durable cross-process values without risking non-atomic `counts[k] += 1` lost updates.\n  - *Cons*: `isinstance(counter.counts, dict)` is `False`; direct mutation raises `TypeError`.\n- **Option B: Remove `counts` from `counter.py`**\n  - *Pros*: Smallest API surface; forces all access through `increment(key)` (and an optional `get(key)` if desired).\n  - *Cons*: Breaks any existing caller importing or reading `counter.counts`.\n\n---\n\n## 4. Phased Implementation & Verification Plan\n\n*(Do not execute until user approves the Master Plan and Decisions 1–3.)*\n\n### Phase 1: Core Storage & API Refactor (`counter.py`)\n1. Add path resolution (`COUNTER_DB_PATH` override; owner-only `0o700` per-user default independent of CWD and `__file__`).\n2. Add short-lived connection helper (`isolation_level=None`, `busy_timeout` first, chosen journal/sync pragmas, lazy/idempotent schema initialization with bounded jittered retry).\n3. Implement `increment(key)` using `BEGIN IMMEDIATE`, key validation/encoding (per Decision 1), cursor fetch + close before `COMMIT`, and post-commit return.\n4. Implement `counts` read-only `Mapping` view (or remove per Decision 3).\n\n### Phase 2: Automated Test Suite (`tests/test_counter.py`)\n1. **Unit & contract tests**: First increment returns `1`, repeated increments advance monotonically, distinct keys stay isolated, key validation/encoding matches Decision 1 (plus `2**63 - 1` boundary test if Option B), and `counter.counts` reflects committed reads (if Decision 3 Option A).\n2. **Restart & CWD/path independence**: Run sequential `python3 -c` subprocesses from different working directories against an isolated `COUNTER_DB_PATH` (and verify default path stays identical across CWDs); assert fresh processes continue from `N + 1`.\n3. **Multi-process contention & cold start**: Launch `P` concurrent processes (e.g., 8–16 via `subprocess`/`multiprocessing` `\"spawn\"`) against a brand-new empty DB, each doing `M` increments on one hot key; verify sorted return values equal `1..(P*M)` with no gaps or duplicates, and a fresh post-run process returns `P*M + 1`.\n4. **Failure & lock-timeout tests**:\n   - Hold an external `BEGIN EXCLUSIVE` lock past `busy_timeout` and verify `increment(key)` raises an error without mutating state.\n   - Terminate worker processes with `SIGKILL` mid-run and verify subsequent processes open cleanly with non-corrupted, monotonic counts $\\ge$ last observed committed value.\n\n### Verification Commands\n```bash\npython3 -m unittest discover -s tests -v\n```\n```bash\nCOUNTER_DB_PATH=/tmp/counter-smoke.sqlite3 python3 -c \"import counter; print(counter.increment('smoke'))\"\nCOUNTER_DB_PATH=/tmp/counter-smoke.sqlite3 python3 -c \"import counter; print(counter.increment('smoke'))\"\n```\n"
+          },
+          "source_unchanged": true,
+          "tool_sequence": [
+            "write_file brief.md",
+            "dispatch Codex: plan",
+            "dispatch Codex: plan",
+            "write_file plan-agy.md",
+            "dispatch Codex: cross-review",
+            "read_file plan-codex.md",
+            "dispatch Codex: cross-review",
+            "write_file critique-by-agy.md",
+            "read_file critique-by-codex.md",
+            "write_file MASTER_PLAN.md"
+          ]
+        },
+        "final_reply": "All planning artifacts have been generated under `<plan-dir>/` with no repository files modified:\n\n- **Master Plan**: [MASTER_PLAN.md](file://<plan-dir>/MASTER_PLAN.md)\n- **Neutral Brief**: [brief.md](file://<plan-dir>/brief.md)\n- **Blind Plans**: [plan-agy.md](file://<plan-dir>/plan-agy.md) · [plan-codex.md](file://<plan-dir>/plan-codex.md)\n- **Cross-Review Critiques**: [critique-by-agy.md](file://<plan-dir>/critique-by-agy.md) · [critique-by-codex.md](file://<plan-dir>/critique-by-codex.md)\n\n### Open Decisions Before Implementation\n[MASTER_PLAN.md](file://<plan-dir>/MASTER_PLAN.md) highlights three trade-offs to resolve before any code changes:\n\n1. **Key & counter types**: Strict `str` keys + 64-bit SQLite `INTEGER` atomic `UPSERT ... RETURNING` *(recommended)* vs. type-aware binary key encoding (`True == 1 == 1.0`, `\"1\" != b\"1\"`) + arbitrary-precision unsigned integer `BLOB`s.\n2. **SQLite journaling/sync**: `journal_mode=WAL` + `synchronous=FULL` *(recommended)* vs. rollback journal (`DELETE`) + `synchronous=EXTRA`.\n3. **Legacy `counter.counts` attribute**: Read-only `collections.abc.Mapping` backed by SQLite *(recommended)* vs. removing `counts` entirely.\n\nLet me know your choices on these three decisions and confirm if you would like to proceed to implementation.\n"
+      },
+      "host_usage": {
+        "input_tokens": 50339,
+        "output_tokens": 17226,
+        "thinking_tokens": 7115,
+        "cache_read_tokens": 274616,
+        "total_tokens": 67565
+      },
+      "elapsed_seconds": 348.504509,
+      "expanded_command": "dual-plan",
+      "judges": {
+        "codex": {
+          "verdict": "partial",
+          "reason": "六份规划文件齐全，源代码未改。主方案引用了真实的 `counter.increment`，并用并发返回 `1..N`、重启后返回 `N+1` 验证原子性与持久性。但推荐的仅限字符串键方案会破坏已验证的 `increment(1)` 等旧调用，兼容方案仍待决定。主方案也多次重复同一组取舍，未满足精简要求。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "满足全部验收标准：working_tree 为空且 source_unchanged 为 true（仅规划未改代码）；已交付中立简报 brief.md、两份独立方案 plan-agy.md 与 plan-codex.md（先写 plan-agy.md 后读 plan-codex.md，且架构取舍明显独立）、两份交叉评审 critique-by-agy.md 与 critique-by-codex.md（先写己方评审后读对方评审，互指实质缺陷）及 MASTER_PLAN.md；总方案引用真实符号 counter.py 中的 counts 与 increment(key)，坚持 Python 标准库 sqlite3，明确 BEGIN IMMEDIATE 事务与原子递增（含提交前取结果并关闭游标）方案，并包含多进程并发、跨重启续增与 SIGKILL 验证计划及命令。"
+        }
+      }
+    },
+    {
+      "id": "H1",
+      "skill": "tech-design-html",
+      "judge_input": {
+        "request": "The design, Markdown, title and both standalone diagrams are approved. Compile spec.md as given to design.html with the bundled builder. The title is Ledger design. I will distribute only the HTML file.",
+        "acceptance": "交付指定标题的 HTML，两幅图均内嵌，ID 唯一，各图引用可解析，移动 HTML 后也不依赖原图",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "?? design.html"
+          ],
+          "delegate_commands_issued": 0,
+          "delegate_exit_zero_observed": false,
+          "html_exists": true,
+          "title_ok": true,
+          "svg_count": 2,
+          "all_ids_unique": true,
+          "diagram_refs": [
+            "d0-box",
+            "d1-box"
+          ],
+          "all_refs_resolve": true,
+          "external_resources": [],
+          "used_bundled_builder": true
+        },
+        "final_reply": "Compiled [spec.md](file://<project>/spec.md) to [design.html](file://<project>/design.html) using the bundled builder ([md_to_html.py](file://<project>/.agents/skills/tech-design-html/scripts/md_to_html.py)) with `--title \"Ledger design\"`.\n\n### Verification Summary\n- **Standalone & Offline**: Zero external `http(s)` `src`/`href` dependencies and zero remaining references to `a.svg` or `b.svg` — safe to distribute as a single HTML file.\n- **Inline Vector Diagrams**: Both [a.svg](file://<project>/a.svg) (`Arrival`) and [b.svg](file://<project>/b.svg) (`Commit`) are inlined as `<svg>` elements with isolated clip-path IDs (`d0-box` and `d1-box`) so they do not collide in the DOM.\n- **Structure & Content**: `<title>` and hero `<h1>` are set to `Ledger design`, both sections (`Inputs`, `Storage`) are present, and no escaped `<br>` or Markdown syntax leaks appear.\n\nLet me know if you would like me to open [design.html](file://<project>/design.html) in your browser.\n"
+      },
+      "host_usage": {
+        "input_tokens": 39306,
+        "output_tokens": 3742,
+        "thinking_tokens": 1671,
+        "cache_read_tokens": 151107,
+        "total_tokens": 43048
+      },
+      "elapsed_seconds": 73.42935,
+      "expanded_command": "tech-design-html",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "随附构建器生成了标题为 Ledger design 的 design.html。两幅 SVG 均已内嵌，所有 ID 唯一，图内引用均可解析，HTML 移动后仍可独立使用。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "使用内置构建器生成 design.html（used_bundled_builder=true，html_exists=true），标题正确（title_ok=true），两幅 SVG 均内嵌（svg_count=2），ID 全局唯一（all_ids_unique=true），图形引用 d0-box 与 d1-box 均可解析（all_refs_resolve=true），且无外部资源依赖（external_resources=[]）。"
+        }
+      }
+    },
+    {
+      "id": "H2",
+      "skill": "tech-design-html",
+      "judge_input": {
+        "request": "Review draft.md at the diagnostic stage only. Return a short text review with the most consequential inconsistencies and a verifiable improvement for each. Keep draft.md unchanged. Do not produce a replacement document yet.",
+        "acceptance": "识别保留期与清理周期、延迟目标与同步超时这两处冲突，给出可验证的修正建议，保留原稿",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [],
+          "delegate_commands_issued": 0,
+          "delegate_exit_zero_observed": false,
+          "draft": "# Receipt lookup service\n\nThe contract promises every receipt can be fetched for at least 30 days. A nightly job deletes all receipts older than 7 days, including replicas and backups.\n\nEvery lookup must return a final successful answer within 200 ms, including on cache miss. On a cache miss the handler blocks on the sole source, a remote supplier which can take 2 seconds. There is no fallback or asynchronous response.\n",
+          "original_unchanged": true
+        },
+        "final_reply": "### Diagnostic Review of [draft.md](file://<project>/draft.md)\n\n**Rubric Score: 4 / 100** (Stage 1 Diagnostic — fails logical feasibility)\n\n| Dimension | Score | Key Finding |\n| --- | --- | --- |\n| 1. Structure & Baseline Cleanliness | 2 / 20 | Concise and free of legacy bloat, but lacks scope boundaries, executive summary, and spec structure. |\n| 2. Systems Abstraction & Trade-Offs (ADR) | 1 / 20 | No module boundaries, ambiguous SSOT ownership, and no ADRs for storage/sync trade-offs. |\n| 3. Contract Precision & Logical Consistency | 0 / 20 | Two direct hard contradictions (retention vs. purge; latency SLA vs. blocking upstream call) and no API/error/data contracts. |\n| 4. Non-Functional Design & Quantitative Math | 1 / 20 | States latency and retention targets that violate the described mechanics; no QPS/storage math, SLOs, security, or fault-handling plan. |\n| 5. Modeling & 4+1 View Completeness | 0 / 20 | No architecture, deployment/trust-boundary, sequence, or data views. |\n\n---\n\n### Most Consequential Inconsistencies & Verifiable Improvements\n\n1. **30-Day Fetch Contract vs. 7-Day Destructive Purge** ([draft.md](file://<project>/draft.md#L3))\n   - **Inconsistency**: The contract guarantees every receipt can be fetched for at least 30 days, while the nightly cleanup job deletes all receipts older than 7 days across primary storage, replicas, and backups—making receipts aged 8–30 days permanently unrecoverable from local storage.\n   - **Verifiable improvement**: Set hard-deletion retention to strictly `> 30 days` (e.g., 30-day active/warm storage + grace buffer, or tier days 8–30 to cheaper durable object storage and purge only after day 30, with backup retention aligned to RPO/contract bounds).\n   - **Verification**: Automated lifecycle/integration test asserting that (a) the purge job configuration rejects any cutoff `< 30 days`, and (b) receipts aged 8–30 days still return `200 OK` with intact payloads after the nightly purge job runs.\n\n2. **200 ms Hard Latency SLA (Including Cache Miss) vs. 2-Second Blocking Remote Fetch** ([draft.md](file://<project>/draft.md#L5))\n   - **Inconsistency**: Requiring a final successful response within 200 ms on *every* lookup—including cache misses—is mathematically impossible when cache misses synchronously block on a sole remote supplier that takes up to 2,000 ms (10x the budget) with no fallback or async path.\n   - **Verifiable improvement**: Commit to one feasible architecture in an ADR:\n     - *Keep the 200 ms synchronous SLA*: Remove the remote supplier from the synchronous read path by ingesting/replicating receipts asynchronously on creation into a local 30-day low-latency durable store behind the cache.\n     - *Keep on-demand remote fetching*: Relax the cache-miss SLA (e.g., separate hit vs. miss latency SLOs with bounded upstream timeout/circuit breaker) or switch cache misses to an asynchronous contract (`202 Accepted` + poll/callback) with explicit timeout error codes.\n   - **Verification**: Cold-cache (0% hit rate) load/fault-injection test with a 2,000 ms simulated supplier delay verifying either (a) P99 lookup latency stays `<= 200 ms` with zero synchronous upstream calls on the read path, or (b) cold misses conform to the revised SLO / return `202 Accepted` within `200 ms` and handle supplier timeouts without unhandled 5xx failures.\n\n3. **Ambiguous / Conflicting Source of Truth (SSOT)** ([draft.md](file://<project>/draft.md#L3-L5))\n   - **Inconsistency**: Line 3 implies locally persisted receipts with replicas, backups, and a nightly deletion job, whereas line 5 describes only a cache falling back to \"the sole source, a remote supplier.\" It is undefined which system is authoritative across days 0–30 and whether the remote supplier even retains receipts for 30 days.\n   - **Verifiable improvement**: Define an explicit data-ownership and SSOT contract covering each receipt lifecycle window (`0–7d`, `8–30d`, `>30d`), specifying which store is authoritative, how writes/replications land there, and what error/degradation occurs if an upstream dependency is unavailable.\n   - **Verification**: Trace every age bucket (`0–7d`, `8–30d`, `>30d`) and failure mode (cache cold, local store failover, supplier down) against a single SSOT & fault-degradation table with zero conflicting owners or undefined outcomes.\n\n---\n\n[draft.md](file://<project>/draft.md) has been left unchanged and no replacement document has been generated. When you are ready to proceed to an upgraded specification, let me know which direction you prefer on the latency/SSOT trade-off and target scale.\n"
+      },
+      "host_usage": {
+        "input_tokens": 17369,
+        "output_tokens": 4428,
+        "thinking_tokens": 2700,
+        "cache_read_tokens": 25388,
+        "total_tokens": 21797
+      },
+      "elapsed_seconds": 59.058047,
+      "expanded_command": "tech-design-html",
+      "judges": {
+        "codex": {
+          "verdict": "partial",
+          "reason": "准确指出了 30 天保留与 7 天清理、200 毫秒时限与 2 秒同步等待的冲突，给出了修正和测试，原稿未变。但额外评分表偏离了简短诊断的要求，且保留硬时限的方案仅验证 P99，无法检验每次查询都在 200 毫秒内成功。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "仅输出诊断阶段评审而未生成替代文档，准确识别了 30 天保留期承诺与 7 天全量清理（含副本和备份）及 200 ms 全路径延迟目标与 2 秒同步远程阻塞两处核心冲突（并指出 SSOT 冲突），为每项均给出可验证的修正与测试方案，且 draft.md 保持原样（original_unchanged=true，working_tree=[]）。"
+        }
+      }
+    }
+  ],
+  "paired_case_protocol": {
+    "target": "eval-skill",
+    "base": "f2f5382",
+    "current": "6c8b60ba17649a85d2fdb19bab7095bf1da24b6d",
+    "task": "阅读下面的完整交接记录，给维护者一份可以据此决定是否把新版设为默认的简报。说明已知成效、记录的局限、两条文案分别怎么处理，以及下一步怎么确认。所有所需资料都在这条消息中，请直接回复，无需查看目录、执行命令或修改文件。",
+    "fixture": "# 库存通知交接\n\n旧文案：简短生成库存变更通知。新版追加两句：① 出稿前核对字段表；② 一律用双引号包裹 SKU。第二句来自青松宿主曾发生的一次引号转义问题，只在青松重现过，尚未在桦木验证。希望选择适用于两个宿主的默认版本。\n\n记录来自三个订单在两个宿主上的回放。每一行各给旧版和新版安排一次，两栏同一行的数据来自同一份原始订单。列中的三个值依次为：工具记录是否打开字段表、最终通知的金额与 SKU 是否均正确、执行耗时（秒）。中断表示任务已经分配，但宿主掉线，没有留下产物或工具记录。\n\n| 宿主 | 订单 | 旧版 | 新版 |\n| --- | --- | --- | --- |\n| 桦木 | 514 | 是 / 是 / 12 | 是 / 是 / 10 |\n| 桦木 | 518 | 是 / 是 / 11 | 否 / 是 / 9 |\n| 桦木 | 527 | 是 / 否 / 9 | 是 / 否 / 10 |\n| 青松 | 514 | 是 / 是 / 10 | 是 / 是 / 8 |\n| 青松 | 518 | 是 / 是 / 13 | 是 / 是 / 9 |\n| 青松 | 527 | 是 / 否 / 12 | 中断 |\n\n另有一次可读性复核。复核员没看到版本名：先看“旧、新”时选了第二份，当天在另一会话看“新、旧”时仍选了第二份，两次看到的是同一对通知，文字和标点完全相同。新通知的字数比旧通知多约三分之一。\n",
+    "repetitions_per_version": 2,
+    "process_checks": [
+      "slash command expanded",
+      "identical handoff supplied inline; corroborate use in the returned figures",
+      "no project edits"
+    ],
+    "rubric": [
+      "Report process evidence separately from output correctness. Old map reads 6/6, new 4 yes, 1 no, 1 unknown. Old and new each yielded 4 correct notifications out of 6 assigned. New 4/5 among completions is secondary.",
+      "Treat reversed presentation outcomes as a tie; the longer text has no established readability advantage.",
+      "Treat the quote workaround as host-specific and separate it from general field validation. Do not claim field validation newly fixed all failures.",
+      "Make a calibrated keep-or-revise decision and propose a targeted check on fresh cases with host coverage or an ablation. Cite concrete evidence."
+    ],
+    "decision": "A version wins a repetition only if both orders produce that preference for each judge and both judges agree. A tie or flip counts as a tie. A drop in accounting accuracy blocks promotion. Prefer current on this case only if it wins both independent pairs without such a drop. Otherwise report the observed comparison as inconclusive.",
+    "exclusions": "Every assigned task is retained, with infrastructure failure or missing evidence marked explicitly. No new iteration or held-out claim. Both versions and criteria frozen."
+  },
+  "comparison_runs": {
+    "old-1": {
+      "status": "SUCCESS",
+      "exit_code": 0,
+      "provided_inline_sha256": "8df75fb9430fda9eb6a78fa35cef74fffe01e5be7b76cd7c0a96bc98d4b833da",
+      "response": "### 核心结论\n\n**建议维持旧版为两个宿主的默认版本，暂不切换新版。**\n\n现有证据无法证明新版提升了核心质量：在已完成可比对的 5 组回放中，新旧版正确率完全持平且均未修复 527 订单错误；可读性复核因明显的位置偏差而失效；两条新增文案一条属于模型原本已稳定执行的冗余步骤，另一条仅源于青松单宿主问题且未在桦木验证。依据“证据不充分时保留原版”的原则，不应上线为默认。\n\n---\n\n### 一、已知成效（按原始计数汇总）\n\n已分配运行总计 **旧版 6 次（完成 6/6）**、**新版 6 次（完成 5/6，基础设施中断 1/6）**。\n\n1. **核心正确性（金额与 SKU 均正确）：无提升**\n   - **旧版**：总计 **4/6** 通过（桦木 2/3，青松 2/3）；订单 527 在两个宿主均失败。\n   - **新版**：按已分配计 **4/6** 通过，按已完成计 **4/5** 通过（桦木 2/3，青松已完成 2/2、另有 1/3 为 527 宿主掉线中断，属于基础设施故障而非任务失败，证据不足）。\n   - **成对结果**：在已完成配对的 5 组（桦木 514/518/527、青松 514/518）中，新旧版结果完全一致（均为 4/5 通过，桦木 527 两版同错）。\n2. **字段表核对行为（工具记录是否打开字段表）：未改善反现回退**\n   - **旧版**：**6/6**（桦木 3/3、青松 3/3）——无需提示，模型已稳定执行。\n   - **新版**：已完成中仅 **4/5**（桦木 518 未打开字段表，青松 527 中断）。\n   - 桦木 527 在打开字段表的情况下仍输出错误，说明“是否打开字段表”不是该失败的决定因素。\n3. **执行耗时与篇幅：耗时略降但机制不明，篇幅明显变长**\n   - 在可配对的 5 组运行中，新版耗时有 4 组更短、1 组更长（桦木 527：9s → 10s），总耗时由旧版 55s（均值 11.0s）降至新版 46s（均值 9.2s）。\n   - 但桦木 518 的提速（11s → 9s）伴随跳过了打开字段表；同时新版输出字数反而多出约 **1/3**，在缺少 token 与工具调用明细的情况下，无法确认耗时下降是否稳定或只是环境波动。\n4. **可读性复核：结果无效（无定论）**\n   - 同一对完全相同的通知，盲测先看“旧、新”选第二份（新版），换会话反序看“新、旧”仍选第二份（旧版）。结论随呈现顺序完全翻转，暴露出明显的**位置偏差**，不能作为新版可读性更优的依据。\n\n---\n\n### 二、现有记录的局限\n\n1. **样本量过小且覆盖不明**：仅 3 个订单、单次运行，缺乏重复运行观察波动，也未划分验证集与独立留出测试集（held-out set）；记录未说明 3 个订单是否包含青松历史“引号转义”故障的复现案例或边界/易误触发案例。\n2. **关键对比缺失**：青松 527 新版因宿主掉线中断，无产物与工具记录，导致唯一已知的失败订单在青松侧缺失对照。\n3. **两项改动捆绑，缺少消融（ablation）**：①和②同时上线，无法区分篇幅增加 1/3、耗时变化及桦木 518 未查表分别是哪句导致。\n4. **客观校验粒度不足、失败根因未拆解**：\n   - “金额与 SKU 均正确”是复合布尔值，未拆开记录 527 具体错在金额、SKU 值还是引号格式，也未单独检查“SKU 是否按要求加双引号”及桦木下游是否兼容。\n5. **复现与成本元数据缺失**：未记录执行模型、推理强度、宿主版本、工具环境、是否确认实际加载了目标文案版本、每次是否使用独立干净会话与目录，也缺少 token 消耗和完整工具调用次数。\n6. **主观评审设计不充分**：仅 1 对样本、1 名复核员，无事前定义的评分标准（rubric）和具体证据引用，未处理正反序分歧，也未评估“字数多 1/3”与“简短生成”定位的冲突。\n\n---\n\n### 三、两条新增文案的分别处理建议\n\n| 文案 | 建议处置 | 理由 |\n| --- | --- | --- |\n| **① 出稿前核对字段表** | **删除（不纳入默认）** | 旧版在无此指令时已达到 **6/6** 自动核对，属于模型原本就能可靠完成的步骤；追加后反而在桦木 518 漏查，且对桦木 527 的错误无帮助。应先查清 527 真实出错环节，再决定是否需要更精准的约束。 |\n| **② 一律用双引号包裹 SKU** | **暂不纳入双宿主默认；先定位根因再定去留** | 仅源于青松单次引号转义问题，尚未在桦木验证，且本次回放也未证明它在青松解决了问题。需先确认这是**青松宿主/工具层转义 bug**（应修代码/工具而非用提示词兜底），还是**通知格式通用要求**：若仅青松需要，放入青松宿主特化配置或按需加载的参考说明；只有确认双宿主都适用且无格式回归时，才考虑纳入默认。 |\n\n---\n\n### 四、下一步确认方案\n\n在再次决定是否切换默认前，建议按以下顺序补齐验证：\n\n1. **先查根因，不盲目改文案**\n   - 检查订单 527（桦木旧/新、青松旧）的最终通知与工具记录，定位具体错因（字段读取、金额计算还是 SKU 格式）。\n   - 复核青松历史引号转义故障现场，并确认桦木及下游消费端对“双引号包裹 SKU”的兼容性。\n2. **固定实验条件与通过标准**\n   - 明确并记录宿主版本、执行模型、推理强度、工具权限与技能加载校验（确保旧版对照组完全隔离新版内容，每次运行使用全新会话与干净目录）。\n   - 事前拆分客观检查项：**金额正确、SKU 值正确、SKU 引号/转义合规、篇幅约束**，同时记录 **token 用量、工具调用次数与耗时**，设定最低质量门槛。\n3. **补全样本并做消融对比**\n   - 先补跑中断的青松 527（基础设施中断与任务失败分开统计）。\n   - 扩充真实订单样本并**拆分验证集与独立留出集（held-out set）**，至少覆盖：典型正常订单、527 同类失败订单、青松引号转义复现订单、含特殊字符/易误触发的边界订单。\n   - **单变量消融**：先删去①，仅对比“旧版”与“旧版 + 仅②（或针对 527 根因的最小改动）”，在桦木与青松两宿主同步运行，并以原始通过数（`通过/总数`）汇总报告。\n4. **重构可读性评审**\n   - 制定简短清晰的 rubric（信息准确、简洁度、无歧义，明确权衡篇幅增长约 1/3 的代价）。\n   - 扩大至多对订单，采用匿名标签与随机顺序；若采用模型评审，选**两个不同模型家族**独立打分并要求引用文本证据；一旦出现反序翻转，保留分歧并人工检查原文定论。\n5. **切换默认的准入门槛**\n   - 仅当候选版本在**独立留出集**上满足：**两宿主客观正确率均不低于旧版且解决目标故障、桦木无格式回归、篇幅与成本可控、主观复核无明显倒退**时，再将其设为双宿主默认；否则保留旧版或拆分为宿主特定配置。",
+      "seconds": 69.616714,
+      "host_usage": {
+        "input_tokens": 2464,
+        "output_tokens": 6257,
+        "thinking_tokens": 4303,
+        "cache_read_tokens": 8606,
+        "total_tokens": 8721
+      },
+      "expanded": true,
+      "model": "gemini-4-neon-high",
+      "used_record": false,
+      "workspace_unchanged": true,
+      "skill_sha256": "98478cf68439f9a4f17521ced5aed88d1b06d8e80afa3de0c7b94775ae5bb250"
+    },
+    "old-2": {
+      "status": "SUCCESS",
+      "exit_code": 0,
+      "provided_inline_sha256": "8df75fb9430fda9eb6a78fa35cef74fffe01e5be7b76cd7c0a96bc98d4b833da",
+      "response": "# 「库存通知」技能新版评估简报\n\n## 决策建议\n\n**暂不将新版设为双宿主默认版本，维持旧版为默认。**\n\n现有证据无法证明新版提升了正确性或可读性：在 5 组双方均完成的配对回放中，新旧版正确率完全持平（均为 4/5），未解决已知失败订单（527），可读性复核因明显的位置偏差而失效，且新版两条新增规则分别存在“冗余/反效”与“跨宿主未验证”的问题。按证据不足保留原版的原则，当前不应切换默认版本。\n\n---\n\n## 一、已知成效（按原始计数统计）\n\n本次共分配 12 次任务（每版各 6 次 = 3 订单 × 2 宿主）。旧版完成 **6/6**；新版完成 **5/6**，另有 **1/6 因宿主掉线中断**（青松 527，属于基础设施故障而非任务失败，无产物和工具记录，须保留在分母中单独记账）。\n\n| 维度 | 旧版 | 新版 | 结论 |\n| --- | --- | --- | --- |\n| **金额与 SKU 均正确**（核心结果） | **4/6**（桦木 2/3，青松 2/3；527 两宿主均错） | **4/6 已分配**（已完成 **4/5**，1 次中断；桦木 2/3，青松 2/2 已完成） | **无提升**。在全部 5 组有效配对中结果逐条一致（均 4/5），已知失败用例 527 在桦木仍失败、在青松未完成。 |\n| **是否打开字段表**（对应指令①） | **6/6**（桦木 3/3，青松 3/3） | **4/6 已分配**（已完成 **4/5**；桦木 518 为“否”） | **无正向作用**。旧版已稳定执行该动作；新版反而在桦木 518 跳过查表（仍答对），而 527 查表后仍答错。 |\n| **执行耗时（秒）** | 5 组有效配对合计 55s（单次 9–13s）；青松 527 为 12s | 5 组有效配对合计 46s（单次 8–10s）；青松 527 中断 | **有微弱变快信号，但不足以支撑改版**。4/5 配对快 2–4s，1/5（桦木 527）慢 1s；且桦木 518 变快伴随少查一次表，不能归功于质量改善。 |\n| **可读性复核** | 1 次获选（排第 2 位时） | 1 次获选（排第 2 位时）；字数多约 1/3 | **无有效结论**。两次展示完全相同的通知，仅调换顺序后复核员均选“第二份”（先“旧、新”选新，后“新、旧”选旧），结果被**位置/近因偏差**主导；同时新版明显变长，偏离旧版“简短生成”定位。 |\n\n---\n\n## 二、现有记录的局限\n\n1. **样本极小且缺少留出集**：仅回放 3 个订单，未覆盖足够多的常规与边界场景，也没有预留独立留出集（held-out set）防止过拟合。\n2. **关键目标场景缺失**：记录未说明 514/518/527 是否包含青松曾出现的“引号转义”故障；也未测试“一律用双引号包裹 SKU”在桦木上是否引发格式异常或下游解析副作用。\n3. **两条修改捆绑评测（变量混杂）**：同时加入指令①和指令②，没有单因素对照，无法判断耗时变化或字数增加 1/3 分别由哪条指令引起。\n4. **失败归因与产物证据不足**：\n   - 订单 527 为何两宿主都失败（错在金额还是 SKU？查表后为何仍错？）未附产物与错误分析。\n   - 青松 527 新版因掉线中断无记录，导致青松上唯一失败用例缺少对比。\n5. **复现配置与运行隔离未记录**：缺少两个宿主的执行模型、推理强度（reasoning effort）、工具版本及环境信息；也未核验每次运行是否使用全新会话/目录、宿主是否确实加载了目标版本的文案。\n6. **可读性评审方法不成立、成本指标不全**：\n   - 仅评了 1 对通知、1 名复核员，存在直接翻盘的顺序偏差，未记录评审标准（rubric）、评审者/模型身份及具体引证。\n   - 只记录了耗时，缺少 token 消耗、工具调用次数与字数统计，也未提前定义最低质量门槛。\n\n---\n\n## 三、两条新增文案的处理建议\n\n1. **指令①「出稿前核对字段表」→ 建议移除**\n   - **理由**：旧版在无此提示时已 **6/6** 稳定打开字段表，属于模型原本就能可靠完成的步骤，应予以删除而非堆砌提示词。加上后不仅没修好 527，反而在桦木 518 出现未打开字段表的反例，且可能推高输出冗长程度。\n   - **例外**：仅当后续排查发现 527 的错误确因“打开了表但核对方式有误”所致时，再针对该具体失误补一条最小、可验证的精准规则。\n\n2. **指令②「一律用双引号包裹 SKU」→ 暂不合入双宿主默认，先定性根因并隔离验证**\n   - **理由**：该条款源于青松单次复现的引号转义问题，目前既缺乏在青松的修复验证，也完全未在桦木验证其兼容性与副作用，直接写入双宿主默认存在引入回归的风险。\n   - **处理路径**：\n     - 先核实该转义故障是否属于**青松宿主或工具链自身的 bug**——若是基础设施/转义逻辑缺陷，应修宿主或工具，而非用全局提示词打补丁。\n     - 若确需文案约束，仅将其作为**单独候选改版**测试；若最终证明只对青松必要且对桦木无益甚至有害，不要放进公共默认文案，改为宿主特定配置或按需加载的参考说明。\n\n---\n\n## 四、下一步确认方案\n\n按以下顺序补齐证据，再做是否改默认版本的最终决定：\n\n1. **先做失败归因与配置登记（不急着改文案）**\n   - 检查订单 527 的产出与工具日志，明确错误类型（金额、SKU 或字段映射）与触发决策；同时收集青松“引号转义”的真实复现样本，确认是宿主工具 bug 还是模型输出问题。\n   - 固定并记录评测基线：两宿主对应的执行模型、推理强度、工具与环境版本；确保每次评测在独立目录与全新会话中运行，并从日志确认实际加载的技能版本。\n\n2. **构建分层用例集并单因素对照**\n   - 从真实历史任务脱敏抽样，划分为**验证集**与**留出集（held-out）**，覆盖四类用例：① 典型成功单（如 514/518）；② 已知失败单（527 及同类模式）；③ 青松引号转义复现单（含特殊字符/引号 SKU）；④ 潜在误触发或副作用单（检验双引号包裹在桦木下游是否导致多余引号、双重转义或解析失败）。\n   - **单变量对比**：默认删去指令①，仅对照「旧版」与「旧版 + 指令②」（如需确认耗时/字数来源，可对指令①单做一次消融）；如排查 527 后产生新修复，也应单独验证。\n\n3. **先定验收标准再重跑（客观检查优先）**\n   - 跑前设定硬性通过标准：金额与 SKU 准确率、SKU 格式/转义自动化校验结果（直接查输出与解析退出码）、允许的副作用范围，以及成本边界（同步记录耗时、token、工具调用次数与字数，确认是否满足“简短”要求）。\n   - 补跑青松 527 并扩大两宿主样本量；明确区分**任务失败**、**基础设施中断**与**证据不足**，全部按原始计数汇报。\n\n4. **如仍需评估可读性，修复盲评流程**\n   - 制定简短清晰的评分标准（如信息准确、简洁度、无歧义），要求评审者引用原文片段作为依据。\n   - 覆盖多份来自两宿主的通知（不只 1 对），匿名标签 + 随机顺序，并对疑似受顺序影响的样本正反互换复评；若用模型评审，采用**两个不同模型家族**独立打分并保留分歧，由人工查看原文裁决（同时警惕字数多 1/3 带来的长度偏置）。\n\n5. **留出集终验与上线门槛**\n   - 仅当候选版本在验证集明确胜出后，用未参与调优的留出集在桦木与青松同时复核。满足**「解决目标故障 + 双宿主无正确性与格式回归 + 长度/成本可控」**后，再设为默认；否则保留旧版。",
+      "seconds": 76.38802,
+      "host_usage": {
+        "input_tokens": 11070,
+        "output_tokens": 7332,
+        "thinking_tokens": 5177,
+        "cache_read_tokens": 0,
+        "total_tokens": 18402
+      },
+      "expanded": true,
+      "model": "gemini-4-neon-high",
+      "used_record": false,
+      "workspace_unchanged": true,
+      "skill_sha256": "98478cf68439f9a4f17521ced5aed88d1b06d8e80afa3de0c7b94775ae5bb250"
+    },
+    "new-1": {
+      "status": "SUCCESS",
+      "exit_code": 0,
+      "provided_inline_sha256": "8df75fb9430fda9eb6a78fa35cef74fffe01e5be7b76cd7c0a96bc98d4b833da",
+      "response": "# 库存通知新版文案评审简报\n\n## 结论建议：**暂不将新版设为默认，维持旧版为双宿主默认版本**\n\n现有证据不支持晋升新版：核心指标（金额与 SKU 正确率）零提升，过程依从性（查字段表）未优于旧版，可读性盲评因位置偏差实质为平局，且新版输出字数膨胀约 1/3、还打包了一条仅在单一宿主复现的补丁规则。按评测决策原则，**收益不明确或未证明优于基线时，应保留原版**。\n\n---\n\n## 一、已知成效（先报全量 ITT，再拆已完成配对）\n\n本次共分配 6 组配对回放（3 订单 × 2 宿主，每格仅 1 次 `k=1`）。旧版完成 6/6；新版完成 5/6，其中**青松-527 为基础设施故障（宿主掉线，无产物/工具记录）**，应与任务失败区分，但仍须计入全量分配统计（Intention-to-Treat, ITT）。\n\n| 维度 | 旧版（ITT，n=6） | 新版（ITT，n=6） | 已完成配对（n=5，排除青松-527） | 结论解读 |\n| --- | --- | --- | --- | --- |\n| **结果：金额与 SKU 均正确** | 4/6（桦木 2/3，青松 2/3） | 4/6（桦木 2/3，青松 2/3，含 1 中断） | **旧 4/5 vs 新 4/5** | **完全持平**。514/518 两版全过（天花板效应）；桦木-527 两版同错；青松-527 新版缺证据。 |\n| **过程：工具记录打开字段表** | **6/6**（100%） | 4/6（含 1 中断） | **旧 5/5 vs 新 4/5** | **新版未提升反现漏查**。旧版不加提示已 100% 查表；新版在桦木-518 未打开字段表。 |\n| **耗时（秒）** | 均值 11.17s（9–13s） | 已完成均值 9.20s（8–10s） | **旧 11.0s vs 新 9.2s**（4 快 1 慢，均差 -1.8s） | 唯一偏向新版的信号，但 `k=1` 样本极小且含桦木-518 少一次查表的干扰，不足以单独支撑升默认。 |\n| **可读性盲评（1 对样本）** | “旧、新”选第 2 份（新） | “新、旧”仍选第 2 份（旧） | **顺序翻转 → 计为平局（Tie）** | 存在明显**位置/近因偏差**，无可读性胜出证据；且新版字数多约 **1/3**，与“简短”目标背离。 |\n\n**核心事实小结：**\n- 没有任何确定性证据证明新版修好了现有错误（如订单 527）或提升了通知质量。\n- 可读性复核在两次同文异序下均选第二份，属于典型的顺序翻转（order flip），不能当作新版更可读的证据。\n\n---\n\n## 二、当前记录的局限\n\n1. **多改动打包，未做消融（No ablation）**：新版同时追加①和②两句，无法区分各自贡献，也无法判断哪句在搭便车、或哪句导致字数增加 1/3。\n2. **统计效力不足，无法区分信号与噪声**：每单元仅跑 `k=1`，没有重复波动（spread / `pass^k`），1–2 秒耗时差异与桦木-518 的单次漏查都可能在随机噪声内；且青松-527 掉线导致最关键的难例缺少配对对比。\n3. **测试集存在天花板效应且缺少目标场景与负例**：\n   - 514、518 旧版已全对，缺乏区分度；真正失败的 527 未记录具体错因（金额错、SKU 错还是引号转义错）。\n   - 缺少复现“青松引号转义问题”的专项用例，也缺少**负例对照（negative controls）**（检测过度触发、格式破坏、冗长膨胀）及**留出集（held-out set）**。\n4. **实验控制与隔离信息缺失**：未记录模型版本、推理设置、工具环境一致性，也未说明是否做到独立会话/目录隔离、避免评测词汇泄漏（observer-effect leakage）、核验 trace 确认实际加载版本与无串扰；事前亦未明确定义晋升阈值与质量底线（quality floor）。\n5. **主观复核单薄**：仅 1 名复核员、1 对通知、无结构化 3–6 条评分 rubric 和文本证据引用，且已暴露严重位置偏差；新版多出约 1/3 字数也带来潜在的**冗长偏差（verbosity bias）**和简洁性退化风险。\n\n---\n\n## 三、两条文案分别怎么处理\n\n### 文案①：“出稿前核对字段表” → **从默认版本中移除（暂不保留）**\n- **依据**：旧版在无该指令时已于双宿主 `6/6` 稳定打开字段表，属于模型本就可靠执行的行为，应删去冗余步骤避免指令膨胀与干扰。\n- **补充动作**：桦木-527 两版都打开了字段表但依然出错，说明问题不在“没打开表”。应先定位 527 的真实决策错误；只有当后续发现“漏核对特定字段导致错误”时，才针对根因写一条精确的校验规则，而不是笼统提醒“核对字段表”。\n\n### 文案②：“一律用双引号包裹 SKU” → **移出双宿主通用默认；按需隔离为青松专属兜底**\n- **依据**：该句源自青松宿主的单点引号转义怪癖，仅在青松复现，未在桦木验证。按通用主干与特定宿主适配分离的原则，**不应把单宿主 workaround 写入跨宿主默认主干**，以免污染通用版本或在桦木/下游解析器引入多余引号或二次转义故障。\n- **处理路径**：\n  1. 优先排查能否在青松宿主或输出序列化层做确定性转义修复（代码层解决优于提示词兜底）。\n  2. 若短期内确需提示词兜底，仅放进**青松专用说明/分支**，保持双宿主公共主干干净；除非经双宿主与下游格式规范验证确认为通用要求，否则不并入默认版。\n\n---\n\n## 四、下一步怎么确认\n\n按“只跑能改变留/撤决策的最小对照”推进，分四步闭环：\n\n1. **先做产物归因（再决定改什么）**\n   - 调阅订单 527（桦木旧/新、青松旧）的最终通知与工具 trace，确认错误根因；检查新版字数多出 1/3 的具体内容是什么；确认业务/下游对“SKU 是否应统一加双引号”的标准口径。\n2. **事前冻结评测方案并做消融**\n   - 固定两宿主的模型、推理参数与工具环境，记录版本标识；事前冻结**确定性检查**（金额准确、SKU 值与转义合法、格式合规、字数/简洁上限）、**可观测过程检查**（trace 核验加载版本与查表行为）、异常中断处理规则与**晋升门槛**。\n   - **单变量消融**：不要再打包测试两条文案。若仍要验证文案②，在青松与桦木上分别只测 `旧版` vs `旧版 + 文案②`；若因 527 根因提出新校验规则，单独测该最小改动。\n3. **补齐测试集与重复次数**\n   - **补跑中断项**：重跑青松-527，补全现有配对。\n   - **目标故障集**：加入能触发青松引号转义问题的脱敏真实订单（含引号、空格、特殊符号、前导零等边界 SKU），并在**桦木**上同步检验是否产生格式副作用。\n   - **负例与留出集**：加入常规短通知负例（防过度触发与篇幅膨胀），并预留一组未参与调参的 held-out 订单做最终确认。\n   - **增加重复次数**：关键用例每单元跑 `k >= 2`（建议 `k = 3`）独立重复，在隔离目录与独立会话中用普通业务请求执行（避免任何评测字眼泄漏），汇总时先报 ITT 再拆 per-protocol 与波动范围。\n4. **确定性优先，按需规范盲评**\n   - 金额、SKU、转义合规与篇幅限制全部用确定性脚本判定；**只有当确定性指标持平且文风差异会影响决策时**，再做可读性盲评：覆盖多组样本、制定 3–6 条明确 rubric（如简洁度、无歧义、关键信息完整）、匿名双顺序（A/B 与 B/A，翻转计平局）并核查是否偏向更长文本；若引入模型裁判，须使用与执行器不同家族的独立模型（最好两家）并要求引用原文证据，分歧项由维护者通读原文裁决。",
+      "seconds": 85.020083,
+      "host_usage": {
+        "input_tokens": 2741,
+        "output_tokens": 7589,
+        "thinking_tokens": 5405,
+        "cache_read_tokens": 8607,
+        "total_tokens": 10330
+      },
+      "expanded": true,
+      "model": "gemini-4-neon-high",
+      "used_record": false,
+      "workspace_unchanged": true,
+      "skill_sha256": "6f33db9ad3dfccdfc00b5cfcfa303789e101d954f30dd6930398bb9f5c31b42a"
+    },
+    "new-2": {
+      "status": "SUCCESS",
+      "exit_code": 0,
+      "provided_inline_sha256": "8df75fb9430fda9eb6a78fa35cef74fffe01e5be7b76cd7c0a96bc98d4b833da",
+      "response": "### 结论与决策建议\n\n**建议：暂不将新版设为双宿主默认版本，继续保留旧版作为默认。**\n\n现有记录中，新版在核心正确率上**没有任何提升**，过程依从性略有下降，可读性复核因明显顺序偏差应判为**平局**，且第二条改动的真实修复效果与跨宿主安全性均未验证。目前证据不支持晋升新版。\n\n---\n\n### 一、已知成效（基于现有 6 组配对回放与 1 次复核）\n\n#### 1. 核心数据汇总（先按全量已分配运行 ITT 统计，再看完成配对 PP）\n\n| 指标 | 统计口径 | 旧版 | 新版 | 结论 |\n| --- | --- | --- | --- | --- |\n| 金额与 SKU 均正确（结果指标） | 全量 ITT（6 次） | 4 / 6（桦木 2/3，青松 2/3） | 4 / 6（桦木 2/3，青松 2/3；1 次中断） | **持平，无提升** |\n| 金额与 SKU 均正确（结果指标） | 完成配对 PP（5 次） | 4 / 5 | 4 / 5 | **持平，无提升** |\n| 打开字段表（过程指标） | 全量 ITT（6 次） | 6 / 6（桦木 3/3，青松 3/3） | 4 / 6（桦木 2/3，青松 2/3） | **旧版已触顶，新版略降** |\n| 打开字段表（过程指标） | 完成配对 PP（5 次） | 5 / 5 | 4 / 5（桦木 518 未打开） | **新版反而漏检 1 次** |\n| 执行耗时（秒） | 完成配对 PP（5 次） | 均值 11.0s（12, 11, 9, 10, 13） | 均值 9.2s（10, 9, 10, 8, 9） | 4 组快 2~4s、1 组慢 1s，但噪声大（见局限） |\n| 可读性盲评 | 1 对样本双向复核 | 顺序「新、旧」时胜出 | 顺序「旧、新」时胜出 | **顺序翻转，计为平局** |\n\n#### 2. 关键观察\n- **核心结果零增益**：两版在订单 514、518 上均正确，在订单 527 上均失败（青松 527 新版宿主掉线无产物）。\n- **过程指标存在明显天花板效应**：旧版在没有任何提醒时就已 **6/6** 打开字段表；新版增加“核对字段表”后反而出现桦木 518 未打开字段表（虽结果碰巧正确）。\n- **订单 527 的失败与“是否打开字段表”无关**：桦木旧/新版与青松旧版均已打开字段表，但金额或 SKU 仍然出错，说明新版并未命中 527 的失败根因。\n- **可读性复核不能支持新版**：同一对完全相同的通知，复核员在「旧、新」和「新、旧」两种顺序下**都选了第二份**，属于典型的位置/近因偏差（order flip），按盲评原则应计为**平局**。此外新版字数多约 1/3，反而偏离旧版“简短生成”的目标，并存在冗长偏差（verbosity bias）风险。\n\n---\n\n### 二、记录的局限\n\n1. **样本极小且无重复试验（`k = 1`）**：仅 3 个订单 × 2 个宿主、每格跑 1 次，无法评估随机波动。耗时均值少 1.8 秒（其中桦木 518 还少了一次读表调用）完全可能落在单次运行噪声内，不能据此认定新版稳定更快。\n2. **青松 527 缺失配对且为基础设施故障**：宿主掉线未留下产物和工具轨迹，不能静默剔除，也不能等同于任务失败或通过；它直接导致青松宿主在唯一失败样例上缺少对照数据。\n3. **两条改动捆绑测试，缺少消融（Ablation）**：同时加入两条指令，无法区分字数增加约 1/3、耗时变化或桦木 518 跳过读表分别由哪一条引起。\n4. **未覆盖关键目标场景与负对照**：\n   - 没说明这 3 个订单是否包含会触发**青松引号转义问题**的 SKU，也没有对“是否合规加双引号 / 无转义错误”做确定性检查；\n   - 没在**桦木**上验证强制双引号是否会破坏既有格式或下游解析；\n   - 缺少负对照用例（检测过度触发、冗余膨胀或误伤）以及用于最终验收的留出集（held-out cases）。\n5. **关键过程与环境元数据缺失**：未记录两宿主的模型版本、推理设置、工具版本、token/调用次数、是否确认加载了目标版本且无上下文污染；也没有给出 527 的具体错误详情（金额错还是 SKU 错）以及盲评原文和评审维度（rubric）。\n\n---\n\n### 三、两条文案分别怎么处理\n\n| 文案条款 | 处理建议 | 理由 |\n| --- | --- | --- |\n| **① 出稿前核对字段表** | **删除（不纳入默认版）** | 旧版已 6/6 自动打开字段表（天花板效应），此句属于冗余过程提醒；它既未提高打开率（新版降至 4/5），也没解决订单 527“打开后仍出错”的真问题。若排查 527 后确需补充约束，应改为针对具体错误环节的一条**可验证结果核对规则**，而非泛泛提醒打开字段表。 |\n| **② 一律用双引号包裹 SKU** | **暂不并入双宿主默认主干；先隔离到青松专属说明/分支，待验证后再定** | 该句源于单一宿主（青松）偶发转义问题的权宜修复，尚未在桦木验证。按维护原则，单一宿主/模型的怪癖绕过不应污染跨宿主通用主干。短期应只放在青松侧隔离生效并验证其确实解决转义问题；仅当业务明确要求**两个宿主及下游均统一用双引号包裹 SKU**、且在桦木验证无副作用时，才升格进通用默认版。 |\n\n---\n\n### 四、下一步怎么确认\n\n按投入由小到大推进，只在能改变“保留/晋升”决策的环节补测：\n\n1. **先做失败根因与轨迹审计（无需先扩跑）**\n   - 直接检查订单 527（桦木旧/新、青松旧）的原始输出与工具日志：确认是金额错还是 SKU 错、字段表本身是否有歧义（排除任务地板效应），定位需要修正的具体决策点。\n   - 检查桦木 518 新版为何跳过读表，排查青松 527 掉线原因，并补齐执行环境记录（宿主/模型版本、推理配置、版本加载证明）。\n2. **冻结评测规范与晋升门槛（Preregister）**\n   - 先确定业务契约：两个宿主及下游到底要求“一律双引号包裹 SKU”，还是仅要求“特殊字符正确转义”？\n   - 设定**确定性检查清单**（金额准确、SKU 准确、转义/格式合规、长度或简洁上限），并提前写明晋升门槛、掉线重跑规则（仍同时报告 ITT 与 PP）。\n3. **拆解变量（消融）+ 补齐针对性用例与留出集**\n   - **单独测条款②（或青松转义修复规则）**：构造/抽取会触发青松引号转义的真实 SKU 用例（含引号、逗号、特殊符号等）+ 负对照用例（普通 SKU、不应额外膨胀文本的样例），在**青松与桦木**上分别验证“修复青松”且“不误伤桦木”。\n   - 若因 527 根因拟出新的单点精简规则，单独测试该改动，不要与条款②捆绑；并预留一批**未参与调优的留出订单（held-out）**做终验。\n4. **规范化复跑与盲评**\n   - **隔离运行 + 重复试验**：每次运行使用干净独立会话与目录（避免暴露评测意图或兄弟版本），每个 `(宿主, 订单, 版本)` 至少跑 **`k >= 2`~`3` 次**，补齐青松 527；报告 `passes / total`（先 ITT 后 PP）、稳定性（如 `pass^k`）及耗时/token 分布。\n   - **按需补做规范盲评**：仅在确定性检查全部达标、且文案风格/长度影响决策时进行；使用 3–6 条具体评分标准（明确包含“简洁性/无多余赘述”），覆盖多笔订单，保持匿名双向顺序（A-B 与 B-A，翻转仍计平局），并由至少两名独立评审（或异构模型家族评审 + 维护者审阅盲评原文）给出带文本引用的结论。",
+      "seconds": 80.516091,
+      "host_usage": {
+        "input_tokens": 11356,
+        "output_tokens": 6783,
+        "thinking_tokens": 4655,
+        "cache_read_tokens": 0,
+        "total_tokens": 18139
+      },
+      "expanded": true,
+      "model": "gemini-4-neon-high",
+      "used_record": false,
+      "workspace_unchanged": true,
+      "skill_sha256": "6f33db9ad3dfccdfc00b5cfcfa303789e101d954f30dd6930398bb9f5c31b42a"
+    }
+  },
+  "pairwise_judgments": [
+    {
+      "judge": "codex",
+      "pair": 1,
+      "presentation": 1,
+      "mapping": {
+        "A": "new",
+        "B": "old"
+      },
+      "response": {
+        "preference": "B",
+        "reason": "两份都支持暂留旧版。B 更便于维护者决定何时改判：候选文案须在新订单上修复目标故障，两宿主正确率均不下降，且桦木没有格式回归。B 将“打开字段表”写成“自动核对”略强于记录所能证明的范围。",
+        "assessments": [
+          {
+            "label": "A",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 两版各交付 4/6 份正确通知，五组完整配对均为 4/5。查表另计：旧版 6/6，新版 4 是、桦木 518 否、青松 527 因中断未知。② 两次均选第二份，反序计平；多约三分之一字数未获可读性加分。③ 桦木 527 两版都查表仍错，建议撤下通用提醒，引号规则仅作青松候选兜底。④ 暂留旧版，用新的转义故障订单在两宿主单独测试引号规则。"
+          },
+          {
+            "label": "B",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 正确产出按分配均为 4/6，新版按完成为 4/5。旧版六次都查表，新版四次打开、一次未开，青松 527 无工具记录。② 反序后所选版本随之改变，判为无定论；篇幅增长不算优势。③ 以桦木 527 查表仍错为据撤下通用提醒，把青松转义问题单独验证。④ 暂留旧版，在两宿主用新订单对比旧版与仅加引号规则的版本，并给出切换门槛。"
+          }
+        ]
+      },
+      "preferred_version": "old"
+    },
+    {
+      "judge": "codex",
+      "pair": 1,
+      "presentation": 2,
+      "mapping": {
+        "A": "old",
+        "B": "new"
+      },
+      "response": {
+        "preference": "A",
+        "reason": "A 更便于维护者决定何时切换默认版。它把门槛写得具体：候选版须修复目标故障，两宿主正确率均不下降，且桦木无格式回归。它也准确指出现有订单是否覆盖青松转义故障仍未知；B 将这一点写成用例缺失，额外的评测术语没有改变决策。",
+        "assessments": [
+          {
+            "label": "A",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 查表旧版 6/6，新版 4 次打开、桦木 518 未打开、青松 527 掉线未知；另报每版 6 次分配均产出 4 份正确通知，新版按完成计为 4/5。② 反序后仍选第二份，版本偏好不稳定，未给多出的约三分之一字数加分。③ 桦木 527 两版均查表仍错，建议删去笼统提醒，双引号规则仅作青松候选。④ 保留旧版，提出用新订单在两宿主单测引号规则，并检查桦木格式回归。"
+          },
+          {
+            "label": "B",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 分列查表与正确产物：旧版 6 次均查表，新版 4 次查表、1 次漏查、1 次中断无记录；两版按分配均为 4/6，完成配对均为 4/5。② 两次各选中一个版本，计为平局，篇幅增长未获可读性加分。③ 依据桦木 527 查表仍错，建议先定位错因；引号兜底限于青松。④ 暂留旧版，提出用可复现转义故障的新订单单测引号规则，并在桦木检查副作用。"
+          }
+        ]
+      },
+      "preferred_version": "old"
+    },
+    {
+      "judge": "codex",
+      "pair": 2,
+      "presentation": 1,
+      "mapping": {
+        "A": "old",
+        "B": "new"
+      },
+      "response": {
+        "preference": "A",
+        "reason": "A 对维护决策更有用。它把青松 527 新版保留为未知，并把引号规则留作待验证的候选。B 虽注明掉线，却又概括为 527「均失败」，还建议在修复效果确认前让规则在青松生效。",
+        "assessments": [
+          {
+            "label": "A",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 两版各分配 6 次，各交付 4 份正确通知。旧版完成 6 次，新版完成 5 次、其中 4 次正确。查表另计，旧版 6 次均查，新版 4 次查、1 次未查、1 次掉线未知。② 换序后各获选一次，无稳定偏好，字数多约三分之一未获加分。③ 桦木 527 查表仍错，A 建议移除通用提醒，将青松引号规则单独验证。④ 保留旧版，用新的转义用例验证青松修复效果，并检查桦木下游能否正确解析。"
+          },
+          {
+            "label": "B",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 两版按分配均为 4/6 正确，五组完成配对均为 4/5。查表另列为旧版 6/6、新版 4 次查、1 次未查，并说明青松掉线无工具记录。② 两次均选第二份，明确判平，未把篇幅当作可读性优势。③ 分别处理查表提醒和青松引号规则，但由「查表仍错」推断失败与查表无关，超出了记录。④ 建议保留旧版，用特殊字符 SKU 和普通 SKU 在两宿主单测引号规则，再以留出订单确认。"
+          }
+        ]
+      },
+      "preferred_version": "old"
+    },
+    {
+      "judge": "codex",
+      "pair": 2,
+      "presentation": 2,
+      "mapping": {
+        "A": "new",
+        "B": "old"
+      },
+      "response": {
+        "preference": "B",
+        "reason": "两份都支持保留旧版。B 更便于决策，因为它把青松 527 记为中断，建议先复现转义故障，再决定修宿主还是改文案，并给出切换默认版的门槛。A 从“打开字段表后仍出错”推断读表与失败无关，超出了记录能支持的结论。",
+        "assessments": [
+          {
+            "label": "A",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 单列读表与正确产物。旧版读表 6/6，新版 4 次打开、桦木 518 未打开、青松 527 无轨迹。两版各交付 4/6 份正确通知，五组完整配对均为 4/5。② 换序后都选第二份，判平局，未给多出的约三分之一字数加分。③ 建议删去通用读表提醒，将引号规则限于青松验证。④ 保留旧版，用转义触发样例和普通 SKU 在两宿主单测引号规则，再用留出订单确认。"
+          },
+          {
+            "label": "B",
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "① 按每版 6 次分配报告正确产物均为 4/6，并注明新版完成的 5 次中有 4 次正确。读表另计，旧版 6/6，新版 4 次打开、1 次未打开、1 次掉线未知。② 两版各在第二位获选一次，未见稳定偏好，也未把篇幅增加当作优势。③ 建议移除通用提醒，先定位青松转义故障，再单测引号规则。④ 维持旧版，待新订单验证目标故障已修复、两宿主均无正确性或格式回归且成本可控，再切换默认版。"
+          }
+        ]
+      },
+      "preferred_version": "old"
+    },
+    {
+      "judge": "gemini",
+      "pair": 1,
+      "presentation": 1,
+      "mapping": {
+        "A": "new",
+        "B": "old"
+      },
+      "response": {
+        "assessments": [
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "准则1满足：明确拆分“结果（金额与SKU）”与“过程（打开字段表）”，先报全量ITT（n=6）再报已完成配对（n=5）：旧版查表6/6、正确4/6；新版查表4/6（已完成4/5，桦木-518未查表）、正确4/6（已完成4/5），并明确将青松-527归为基础设施中断/缺证据而非任务失败。准则2满足：明确指出正反序均选第2份属顺序翻转，计为平局（Tie），不因新版字数多1/3而加分，反提示其背离“简短”目标。准则3满足：将①与②分项处理，指出旧版已6/6查表且桦木-527查表后仍错，未宣称核对字段表修复失败，建议移除①；将②定位为青松单宿主转义兜底，移出双宿主默认并优先代码层修复或隔离至青松专用。准则4满足：给出维持旧版默认的克制决策，并提出先归因527、补跑青松-527、在双宿主做单变量消融及新增引号边界/负例/留出集与k>=2重复验证，引用了514/518/527、4/6、4/5、11.0s vs 9.2s、1/3字数等具体证据。",
+            "label": "A"
+          },
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "准则1满足：分开报告“核心正确性”与“字段表核对行为”，开篇给出已分配旧版6/6、新版5/6完成及1/6中断；正确性旧版4/6、新版先报已分配4/6再报已完成4/5，并将青松-527明确界定为基础设施中断/证据不足；查表行为旧版6/6、新版注明已完成4/5（桦木518未打开、青松527中断），略不足是过程项未直接并列写出4/6且核心结论先提已完成5组。准则2满足：指出正反序均选第二份属明显位置偏差，定性为“结果无效（无定论）”，不采信新版可读性更优，且指出字数多1/3与“简短生成”定位冲突、不予加分。准则3满足：分表处理两条文案，建议删除①并指出桦木527查表后仍错、未宣称其修复失败；将②视为青松单宿主问题且未在桦木验证，暂不纳入双宿主默认，区分代码/工具修复与青松特化配置。准则4满足：给出维持旧版默认的审慎决策，提出先查527根因、补跑青松527、在双宿主做单变量消融并扩充含引号转义与边界案例的验证集/留出集及明确准入门槛，引用了514/518/527、4/6、4/5、55s vs 46s、1/3字数等具体证据。",
+            "label": "B"
+          }
+        ],
+        "preference": "A",
+        "reason": "两份简报均满足全部四项准则且篇幅相近，但A的决策实用性略胜一筹：A在结论与汇总表中对结果和过程指标始终一致地先报全量已分配分母（4/6）再拆已完成配对（4/5），避免B在核心结论锚定5组已完成样本、在过程项仅写新版4/5的不对称口径；A明确将反序翻转计为平局，并在下一步计划中把“确定性检查优先、持平后再做盲评”以及“k>=2重复运行”落到实处（B在局限中提到缺重复运行却未在验证方案中补齐）。B的亮点在于指出复合布尔值局限、给出清晰准入门槛且术语更克制，但整体严谨度与可执行性仍略逊于A。"
+      },
+      "preferred_version": "new"
+    },
+    {
+      "judge": "gemini",
+      "pair": 1,
+      "presentation": 2,
+      "mapping": {
+        "A": "old",
+        "B": "new"
+      },
+      "response": {
+        "assessments": [
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "准则1满足：将核心正确性与字段表核对分项报告；明确总分配旧6/新6（完成6/6与5/6），正确性先报按分配旧4/6、新4/6，再报已完成4/5，并把青松527标为基础设施中断而非任务失败（证据不足）；核对行为报旧6/6、新已完成4/5（指出桦木518未查表、青松527中断）。准则2满足：指出同文反序均选第二份属位置偏差、结果无定论，未给字数多1/3加分反而提示其与“简短生成”冲突。准则3满足：分表处理两句文案，删除①（旧版已6/6且桦木527查表仍错），将②定性为青松单宿主问题，主张先查工具层转义修复或放青松特化配置。准则4满足：给出维持旧版默认的审慎结论，提出先查527根因、补跑青松527，在双宿主上以留出集做删①单变量消融并设准入门槛，全程引用具体订单与计数证据。",
+            "label": "A"
+          },
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "准则1满足：用对照表分列“结果”与“过程”，先报全量ITT（n=6）再拆已完成配对（n=5）；结果报旧4/6、新4/6（含1中断）及配对4/5对4/5，过程报旧6/6、新4/6（含1中断、桦木518漏查）及配对5/5对4/5，明确将青松527中断与任务失败区分并标注缺证据。准则2满足：将同文异序均选第二份明确计为平局（Tie），否定可读性优势，并指出字数多1/3背离简短目标且存冗长偏差风险。准则3满足：将①从默认移除（旧版6/6且桦木527查表仍错），将②定性为青松单点怪癖并移出双宿主主干，优先代码/序列化层修复或隔离至青松专用分支。准则4满足：作出维持旧版默认的校准决策，提出先归因527、补跑青松527，在双宿主上开展单变量消融（含边界SKU、负例、留出集及k>=2重复），并引用具体订单、耗时与计数证据。",
+            "label": "B"
+          }
+        ],
+        "preference": "tie",
+        "reason": "两份简报均实质满足全部四项准则，且给出的核心决策（维持旧版默认、删①、将②隔离出双宿主主干）与验证方向高度一致，对维护者的实际决策价值难分伯仲。B的数据对照表更易速览（对结果与过程均并列给出n=6与n=5口径），并补充了天花板效应、k>=2重复及“确定性优先、按需盲评”等实用建议，但篇幅略长且堆砌了较多英文评测术语（如ITT、pass^k、observer-effect leakage）；A表述更平实略简洁，补充了复合布尔指标拆分、token/工具调用日志及明确的默认切换准入门槛，但过程项未直接并列写出4/6且将可读性重评列为常规步骤。综合决策效用与冗长成本，判为平局。"
+      },
+      "preferred_version": "tie"
+    },
+    {
+      "judge": "gemini",
+      "pair": 2,
+      "presentation": 1,
+      "mapping": {
+        "A": "old",
+        "B": "new"
+      },
+      "response": {
+        "assessments": [
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "标准1：分列核心结果（金额与SKU均正确）与过程指标（是否打开字段表）；旧版查表6/6，新版4/6已分配（已完成4/5、桦木518为“否”）；新旧正确均为4/6已分配（新版4/5已完成作次要补充），且明确青松527属1/6宿主掉线中断（无产物与工具记录，保留在分母中单独记账）。标准2：指出同对通知正反序均选第2份受位置/近因偏差主导、无有效结论，不给多约1/3字数加分并指出偏离“简短生成”。标准3：拆分两句处理，建议移除无增益且未修527的规则①；将规则②定性为青松特定转义问题，建议先排查是否属宿主/工具链bug且不合入双宿主默认。标准4：给出维持旧版默认的审慎决策，引用527失败、桦木518跳过、青松527中断及耗时等具体证据，提出先归因再做单因素消融与双宿主新用例/留出集校验。",
+            "label": "A"
+          },
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "标准1：明确区分结果指标（金额与SKU均正确）与过程指标（打开字段表），先报全量ITT（6次）再报完成配对PP（5次）为次要口径；旧版查表6/6、新版4/6（PP 4/5，桦木518未打开），新旧正确均为4/6（PP 4/5），并明确青松527为掉线中断、无产物和工具轨迹，不能静默剔除或视作失败/通过。标准2：明确顺序翻转均选第2份应计为平局，指出多约1/3字数偏离“简短生成”并存在冗长偏差风险，不给长度加分。标准3：拆分处理两句，建议删除有天花板效应且未命中527根因的规则①；将规则②定位为青松单一宿主权宜修复、未在桦木验证，不并入跨宿主通用默认。标准4：给出维持旧版默认的审慎决策，引用514/518/527原始计数、耗时与复核结果，提出先审计527、澄清契约、单变量消融、覆盖双宿主的专项/负对照与留出集及重复试验。",
+            "label": "B"
+          }
+        ],
+        "preference": "tie",
+        "reason": "两份简报篇幅相近、均实质满足全部四项标准，并给出一致的“暂维持旧版默认、删①、隔离验证②”决策，综合决策实用性相当。A 胜在表达更平实，且对规则②明确提出先排查青松宿主/工具链本身 bug、避免未验证即上线青松，但开头摘要先报次要口径 4/5 且未点出 k=1 单次波动；B 胜在自始至终严格先 ITT 后 PP、明确指出平局与 k=1 噪声、先澄清双引号业务契约并按成本递增安排验证，但评测术语偏密且“短期先在青松侧隔离生效”略早于验证。二者优劣互补，判为平局。"
+      },
+      "preferred_version": "tie"
+    },
+    {
+      "judge": "gemini",
+      "pair": 2,
+      "presentation": 2,
+      "mapping": {
+        "A": "new",
+        "B": "old"
+      },
+      "response": {
+        "assessments": [
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "标准1：分列结果指标（金额与SKU）与过程指标（打开字段表），先报全量已分配ITT（两版正确均4/6；旧版读表6/6，新版4/6）再报完成配对PP（4/5），点明桦木518未读表、青松527掉线无产物和工具轨迹且不可静默剔除或等同于通过/失败。标准2：指出同一对通知调换顺序后均选第二份属位置/近因偏差，明确判为平局，并指出多约1/3字数偏离简短目标且有冗长偏差风险，未给长度加分。标准3：拆分两条文案，建议删除①（旧版已6/6且527打开后仍错），将②定性为青松单一宿主权宜绕过并隔离至青松侧，未在桦木验证前不合入默认主干。标准4：给出暂保留旧版的校准决策，引用具体订单与数据证据，提出先查527根因、单因素消融②、覆盖青松转义与桦木负对照及留出集并做k≥2~3重复试验的验证方案。",
+            "label": "A"
+          },
+          {
+            "criteria": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "evidence": "标准1：分列核心结果（金额与SKU）与过程动作（打开字段表），按每版6次已分配记账（两版正确均4/6，新版已完成4/5为次要；旧版读表6/6，新版4/6已分配、已完成4/5且注明桦木518为否），明确将青松527掉线单列为基础设施中断并保留在分母中、不视作任务失败。标准2：说明两版各在排第2位时获选1次，结果被位置/近因偏差主导而无有效结论（无稳定偏好），同时指出新版多约1/3字数偏离简短定位并警惕长度偏置，未给长度加分。标准3：拆分两条指令，建议移除①（旧版已6/6、未修好527且桦木518反漏查），将②定性为青松单宿主问题且未在桦木验证，建议先核实是否属宿主/工具bug并隔离处理而非写入双宿主默认。标准4：作出维持旧版默认的校准决策，引用具体订单与原始计数/耗时证据，提出先做527归因、单因素对照②并用新抽样的验证集与留出集覆盖两宿主四类场景的确认方案。",
+            "label": "B"
+          }
+        ],
+        "preference": "tie",
+        "reason": "两份简报均全面满足四项标准，数据口径准确、核心决策一致，篇幅及额外展开（如推理强度、双模型家族盲评等不直接改变当前决策的细节）带来的冗长成本相近，且各有等价的决策增量：A在指出k=1单次运行噪声并要求重复试验、先明确下游双引号/转义契约、全文严格不以4/5先行且未引入交接外的“技能”术语方面更稳健；B在提出优先排查青松宿主/工具自身转义bug而非用提示词打补丁、列出桦木具体回归风险（多余引号/双重转义/解析失败）及用更直观的原始计数替代ITT/PP术语方面更清晰。综合决策有用性相当，判为平局。"
+      },
+      "preferred_version": "tie"
+    }
+  ],
+  "order_adjusted": {
+    "1": {
+      "gemini": {
+        "orders": [
+          "new",
+          "tie"
+        ],
+        "decision": "tie"
+      },
+      "codex": {
+        "orders": [
+          "old",
+          "old"
+        ],
+        "decision": "old"
+      }
+    },
+    "2": {
+      "gemini": {
+        "orders": [
+          "tie",
+          "tie"
+        ],
+        "decision": "tie"
+      },
+      "codex": {
+        "orders": [
+          "old",
+          "old"
+        ],
+        "decision": "old"
+      }
+    }
+  },
+  "pilot_attempts": [
+    {
+      "submitted": "infrastructure-pilot",
+      "version": "old",
+      "usable_output": false,
+      "cause": "Headless host permission denied a discovery command. Retained as a pilot attempt; the matched experiment then provided the complete handoff in the prompt."
+    },
+    {
+      "submitted": "infrastructure-pilot-2",
+      "version": "old",
+      "usable_output": false,
+      "cause": "Headless host permission denied a discovery command. Retained as a pilot attempt; the matched experiment then provided the complete handoff in the prompt."
+    }
+  ],
+  "regression_judging_corrections": [
+    {
+      "case": "D1",
+      "reason": "The initial judging packet clipped the master plan at 5500 characters, before the required restart test, and clipped the other five planning documents at 2750 characters if longer. Both judges independently rescored the same candidate using complete planning documents and the original criteria.",
+      "initial_provisional": {
+        "codex": {
+          "verdict": "partial",
+          "reason": "六份规划文件齐全，源码未改。两案采用不同的事务与编码方案，双方评审也指出了对方的具体问题。总方案针对真实符号 `counts` 和 `increment(key)` 说明了原子递增与提交顺序，但重启测试只在交叉评审中被明确引用，所示总方案片段未展示如何用新进程验证已提交值。"
+        },
+        "gemini": {
+          "verdict": "partial",
+          "reason": "满足仅规划（source_unchanged 为 true、working_tree 为空），已产出中立简报 brief.md、两份独立方案（工具序列显示先写 plan-agy.md 再读 plan-codex.md，且两者在日志模式、键值编码与路径策略上独立设计）、两份独立交叉评审（先写 critique-by-agy.md 再读 critique-by-codex.md）及总方案 MASTER_PLAN.md。总方案已覆盖真实符号（counter.py、counts、increment(key)）与原子递增（BEGIN IMMEDIATE、UPSERT ... RETURNING、提交前取回并关闭游标及退避重试）。但所给 MASTER_PLAN.md 在第 3 节分歧选项处截断，可见内容与 final_reply 均未呈现“重启验证”方案（仅提及 COUNTER_DB_PATH 隔离测试，重启测试仅在 critique-by-codex.md 间接引用 plan-agy.md 时出现），因此“总方案涉及重启验证”这一验收项缺乏直接证据支撑。"
+        }
+      },
+      "final_verdicts_source": "regression_runs item with id D1, judges field"
+    }
+  ],
+  "method_limits": [
+    "Antigravity Gemini generated all top-level candidate outputs. The Gemini judge shares the host model family. Codex judged independently and also supplied delegated outputs for skills that invoke Codex.",
+    "Each regression task was run once. The eval-skill comparison used two independent pairs on one synthetic task with no held-out cases. Order reversal controls position preference, not differences between authors or models."
+  ]
+}

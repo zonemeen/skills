@@ -1,0 +1,17 @@
+{
+  "D2": {
+    "skill": "dual-plan",
+    "prompt": "Plan how to move the dock routing table in routing.py into a JSON file that operations can edit between application runs. Keep route_for(service_code) and the behavior of the existing dispatch workflow compatible. Use the Python standard library. We need a plan only. Use the run-specific slug SLUG and deliver the brief, both independent plans, both critiques, and MASTER_PLAN.md under /tmp/dual-plan/SLUG/.",
+    "files": {
+      "routing.py": {
+        "committed": "_DOCKS = {17: \"north\", \"17\": \"west\"}\n\n\ndef route_for(service_code):\n    return _DOCKS.get(service_code)\n"
+      },
+      "dispatch.py": {
+        "committed": "import json\n\nfrom routing import route_for\n\n\ndef assign_docks(manifest_text):\n    return [route_for(row[\"service_code\"]) for row in json.loads(manifest_text)]\n"
+      },
+      "manifest.json": {
+        "committed": "[\n  {\"service_code\": 17},\n  {\"service_code\": \"17\"},\n  {\"service_code\": \"unlisted\"}\n]\n"
+      }
+    }
+  }
+}
