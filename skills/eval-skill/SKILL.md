@@ -6,27 +6,40 @@ disable-model-invocation: true
 
 # Evaluate and improve a skill
 
-Start with the outcome the user cares about. For a code review skill, test whether it catches a known regression and whether it raises a false alarm on a correct change. A well-written prompt or a single successful demo provides little evidence that a particular instruction helped.
+Start with the outcome the user cares about. A well-written prompt or single demo is not evidence that an instruction works. Scale the design to the change: skip full evals for mechanical fixes, and run only the controls that can change the keep/revert decision.
 
-## Design the evaluation
+## Hard rules (blinding and isolation)
 
-1. **Define the decision.** To assess the current version, record the tasks, skill version, and pass criteria. To evaluate a revision, compare it with the original. To measure the skill's contribution, compare runs with it enabled and disabled. Record the host agent, execution model, reasoning effort, tools, and environment. Vary only the factor under study.
-2. **Sample real work.** Draw cases from recurring tasks or past sessions you have permission to use. Remove private details. Include a typical success, a known failure, and a case where the skill might trigger unnecessarily or report a false positive. Reserve fresh cases for testing after revision.
-3. **Set the criteria before running.** Specify the user input, expected deliverable, permitted side effects, and observable signs of success. Check file contents, test results, and exit codes directly. Use a short rubric for subjective qualities such as judgment or readability. If cost matters, set a minimum acceptable quality level in advance and track tokens, elapsed time, or tool calls.
+- **No same-session self-evaluation.** Run every candidate in a fresh directory and isolated session, and run judges in separate sessions. If the host cannot launch isolated runs or an independent judge, stop and report the limitation (or explicitly downgrade to deterministic checks plus human review) instead of role-playing both sides in one context.
+- **No observer-effect leakage.** Never include `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, or `arena` in any directory path, filename, branch, or prompt visible to the executing agent. Use realistic project-shaped names.
+- **Organic prompts only.** Send an ordinary user request. Never mention competing variants or ask the agent to report which skills, rules, or files it followed; grade adherence from traces and output shape, not self-report.
+- **Zero contamination.** Keep answer keys, rubrics, sibling variants, revealing git history, and other run outputs outside the executing agent's workspace. Never expose model or variant names to judges.
 
-## Run and score the tasks
+## 1. Design and preregister
 
-- Give each variant the same task, starting files, and permissions. Use a fresh directory and session for every run. Give the executing agent an ordinary user request. Keep answer keys, judging rubrics, and competing variants outside its workspace. Account for every assigned run, including failures and retries.
-- Save the final artifacts and enough tool evidence to verify what happened. Check which skill version the host loaded, whether it called the intended executor, and whether a control run had access to the skill under test. Distinguish task failures, infrastructure failures, and cases with insufficient evidence.
-- Run objective checks first. Give judges the task, anonymized artifacts, and check results. When using two judges, choose different model families and have them score independently. Ask each judge to cite specific evidence. For A/B comparisons, use anonymous labels and randomize presentation order. If order appears to affect the verdict, reverse it and score again. Preserve disagreements and inspect the artifacts to resolve them.
-- Report passes out of total runs for each task, along with failure examples, costs, and judge disagreements. Use raw counts for small samples. Name the execution and judge models and their reasoning settings. State which tasks, runs, and judgments actually finished.
+1. **Freeze the decision and controls.** Before running, record the skill version, variants, tasks, pass criteria, exclusion rules, and promotion threshold. Compare revision vs. original, or skill enabled vs. disabled on identical `(task, model)` cells. For multi-part edits, run an ablation (minimal subset or leave-one-out) so dead clauses do not ride along. Fix host agent, execution model, reasoning effort, tools, and environment; vary only the factor under study.
+2. **Sample real work and negative controls.** Draw sanitized cases from recurring tasks or past sessions. Include typical successes, known failures, and at least one negative-control case where the skill could over-trigger, bloat unrelated work, or raise a false positive. Reserve fresh held-out cases for post-revision testing.
+3. **Define checks before running.** Specify user input, expected deliverable, permitted side effects, and deterministic checks first (file contents, diffs, test results, exit codes). Write a 3–6 criterion rubric only for subjective qualities. If cost matters, set a quality floor in advance and track tokens, wall-clock time, or tool calls.
+4. **Pilot baseline once.** Run the baseline once before scaling up to catch ceiling effects (already passes without help) or floor effects (broken or unsolvable task).
 
-## Revise using the evidence
+## 2. Run and score
 
-Trace repeated failures to the decision that produced them and try the smallest change that addresses it. For example, several bug-specific reminders might reduce to one instruction to verify a critical assumption before implementation. Remove steps the model already performs reliably, or move rarely needed detail into a reference it can load on demand.
+- **Repeat when variance can flip the verdict.** Run `k >= 2` independent trials per `(task, variant)` cell when stochasticity matters; report spread or `pass^k`, and treat differences inside run-to-run noise as inconclusive. Account for every assigned run—report intention-to-treat totals over all assigned runs before any per-protocol breakdown.
+- **Verify adherence from traces, not self-report.** Save final artifacts and tool/session traces. Confirm which skill version loaded, whether the intended executor ran, and that control runs never accessed the skill or sibling variants. Distinguish task failures, infrastructure failures, and cases with insufficient evidence.
+- **Run deterministic checks first, then blind-judge.** Skip LLM judges when deterministic checks decide the outcome. Otherwise give judges only the task, anonymized artifacts, and check results. Prefer two independent judges from different model families (at minimum a different model family from the executor) and require cited evidence for every verdict.
+- **Cancel pairwise biases.** For A/B comparisons, use anonymous labels and run both presentation orders (A-then-B and B-then-A), counting order flips as ties. Check whether winners are simply longer (verbosity bias). Preserve disagreements and read the artifacts end to end yourself to resolve them.
 
-Rerun the original and revised skills on the same cases, then test both on the held-out cases. Record regressions, constraints each version missed, and any cost savings. Keep the original when the evidence is inconclusive. Deliver the reproduction settings, evidence for each result, and a recommendation to keep, trim, or revert the change.
+## 3. Revise using the evidence
 
-For automated candidate revisions, Microsoft's SkillOpt offers one approach. Hold the execution model fixed and have a separate model propose small edits from run traces. Use a validation set to select revisions and reserve a separate held-out set for the final report. [Microsoft Research's SkillOpt](https://github.com/microsoft/SkillOpt)
+Trace repeated failures to the decision that produced them and test the smallest edit that fixes it. Replace scattered bug-specific reminders with one clear verification rule; remove steps the model already performs reliably or move rarely needed detail into on-demand references.
 
-Lauren Tan and Matt Palmer discuss ablations, token costs, and cross-model judging in the interview. The pstack playbook describes how to run a blinded comparison. [Interview at 24:13](https://www.youtube.com/watch?v=wyM8cSv85hk&t=1453s) · [Cross-model judging at 26:58](https://www.youtube.com/watch?v=wyM8cSv85hk&t=1618s) · [pstack evaluation playbook](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md)
+Rerun original and revised skills on the same cases, then test both on the held-out cases. Keep the original when gains are inconclusive or regressions outweigh improvements.
+
+## 4. Deliverable
+
+Report:
+- **Setup & completeness:** skill versions/commits, host, execution and judge models, reasoning settings, environment, and which tasks, runs, and judgments actually completed.
+- **Criteria:** deterministic checks and subjective rubric used.
+- **Results:** raw counts (`passes / total`, intention-to-treat first, plus spread when `k >= 2`), failure examples, cost/latency metrics, and judge disagreements with your own artifact-backed synthesis.
+- **Blinded pairs (when prose or judgment matters):** anonymized baseline-vs-variant output pairs so the user can judge quality directly.
+- **Recommendation:** keep/promote, trim, or revert, with concrete next cases if follow-up is needed.
