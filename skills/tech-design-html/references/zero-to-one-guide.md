@@ -1,49 +1,49 @@
-# 0→1 从零撰写技术方案：决策树访谈与蓝图冻结指南
+# 0-to-1 Technical Specification: Decision-Tree Interview & Blueprint Freeze Guide
 
-当用户只给出需求想法、PRD 摘要或代码库上下文、尚未形成技术方案草稿时，严格按本流程推进，**禁止跳过决策对齐直接生成大篇幅假设性架构文档**。
-
----
-
-## 一、上下文探测（提问前先做功课）
-
-在问第一个问题之前，优先自动获取已有事实，**绝不问能从现有材料直接读出的问题**：
-1. 若用户提供了 PRD / 需求文档 / 参考链接，完整阅读并提取业务实体、核心用例与硬约束。
-2. 若存在活跃工作区代码库，快速扫描目录结构、技术栈（语言、框架、ORM、DB、配置中心）、既有 API 响应包装格式、错误码与建表规范，确保新方案与现有工程风格 100% 对齐。
+When the user provides only a rough concept, PRD summary, or codebase context without an existing design draft, follow this workflow strictly. **Never skip alignment to dump a long assumption-filled architecture document.**
 
 ---
 
-## 二、高杠杆决策树访谈（逐题 1 问，默认 3–5 题）
+## 1. Context Discovery (Do Homework Before Asking)
 
-使用 `ask_question` **每次只问 1 个决定性分叉问题**，给出 2–4 个具体选项并将最合理的推荐项置顶加 `(Recommended)`；已在 PRD 或代码库中明确的维度直接跳过：
+Before asking your first question, gather all observable facts automatically. **Never ask questions whose answers already exist in provided materials**:
+1. Read any user-supplied PRD, RFC, notes, or reference docs thoroughly to extract entities, core use cases, and hard constraints.
+2. If an active workspace codebase exists, inspect its layout, tech stack (language, framework, ORM, database, config mechanism), existing API response envelopes, error code conventions, and schema standards so the new design matches the repository seamlessly.
 
-| 访谈分支 | 核心需拍板内容 | 为什么决定下游设计 |
+---
+
+## 2. High-Leverage Decision-Tree Interview (1 Question per Turn, 3–5 Questions Total)
+
+Use `ask_question` to ask **one decisive branching question at a time**, offering 2–4 concrete options with the best choice first prefixed by `(Recommended)`. Skip any dimension already settled by the PRD or codebase:
+
+| Branch | Key Decisions to Lock | Why It Drives Downstream Architecture |
 | --- | --- | --- |
-| **1. 边界、归属与受众** | 本期必须交付（In Scope）vs 明确不做（Out of Scope）；资源归属与隔离维度（用户/租户/业务域/跨服务共享与配额）；面向内部评审还是外部合规交付 | 防止范围蔓延，避免后期因归属/多租户模型变动推倒唯一键与权限设计 |
-| **2. 规模与数据生命周期** | 6–12 月峰值并发 / QPS / 日增量 / 单对象大小；热数据、附件/对象存储与流水日志的保留周期、到期清理或冷归档策略 | 决定选“极简零额外中间件”还是“缓存 + MQ + 分区存储”，并提前防止磁盘/对象存储无限膨胀 |
-| **3. 技术栈、实现语言与硬约束** | **服务实现语言与主流框架（Python / Go / Java / Node.js 等，必确认）**、存储选型（关系型/NoSQL/缓存/对象存储/无状态）与团队规范、外部依赖、对外交互协议风格（RESTful / RPC / MQ 事件 / SDK / CLI） | 语言决定并发模型、连接池/SDK、内存预算与运维 Runbook；避免写完数据模型和全套契约后因语言或团队规范冲突整篇推倒 |
-| **4. SSOT、同步/异步与一致性** | 谁是唯一事实来源（SSOT）；哪些慢操作必须异步化（任务 ID + 轮询/回调）；并发锁、外部超时幂等核实、中间态卡死自愈（对接外部状态源时补充对账防误杀） | 决定锁模型、事务边界、状态机完整性与异常补偿机制（后端正确性的命门） |
-| **5. 安全、部署与降级边界** | 鉴权与权限边界（按实际调用方决定，无独立管理端或开放平台则不硬造）、配置/密钥托管、多副本部署与网络隔离、外部依赖故障降级口径 | 决定物理部署图、信任边界、容错预案与是否需显式声明安全补偿控制 |
+| **1. Scope, Ownership & Audience** | Explicit In-Scope vs Out-of-Scope boundaries; resource ownership & isolation key (user / tenant / business domain / cross-service sharing & quotas); target audience (internal dev review vs external compliance) | Prevents scope creep and avoids rewriting unique keys and authorization models later |
+| **2. Scale & Data Lifecycle** | 6–12 month peak concurrency / QPS / daily volume / object size; retention periods, automated cleanup, or cold archival for hot data, blobs, and append-only logs | Determines KISS minimal-dependency design vs cache/MQ/partitioning, and prevents unbounded disk/storage growth |
+| **3. Stack, Language & Hard Constraints** | **Service implementation language & core framework (Python / Go / Java / Node.js, etc. — mandatory)**, storage choices (relational / NoSQL / cache / object store / stateless) & DBA rules, external dependencies, interface protocol style (RESTful / RPC / MQ events / SDK / CLI) | Language dictates concurrency model, DB/SDK drivers, memory sizing, and runbooks; prevents full rework over team standards |
+| **4. SSOT, Sync/Async & Consistency** | Single Source of Truth (SSOT); which slow operations must be async (job ID + polling/callback); concurrency locks, external timeout idempotency/verification, stuck intermediate-state self-healing (plus reconciliation & grace periods when integrating external state engines) | Determines locking primitives, transaction boundaries, state machine invariants, and failure recovery |
+| **5. Security, Deployment & Degradation** | Auth & authorization boundaries (driven by real caller roles—do not fabricate an OpenAPI or Admin split unless actually needed), config/secret storage, deployment topology & network isolation, upstream dependency degradation policy | Drives deployment topology diagrams, trust boundaries, fault tolerance, and explicit compensating controls |
 
-> **硬红线（禁止偷填关键实现栈）**：即便用户已明确数据库与中间件（如 PG / Redis / Consul / MinIO 等），只要未说明**服务实现语言与核心框架**且当前无活跃代码库可自动推断，**必须**通过 `ask_question` 显式确认（不预设特定语言偏好），**严禁**作为“默认假设”自行代入 Go / Java / Python。
+> **Hard Red Line (Never Silently Assume Implementation Language)**: Even when the user already specifies databases and middleware (e.g., PostgreSQL, Redis, Consul, MinIO), if the **service implementation language and core framework** are unstated and cannot be inferred from an active codebase, you **MUST** confirm them explicitly via `ask_question` (with no hardcoded language bias). **Never** sneak Go, Java, Python, or Node.js into a "default assumption".
 >
-> **收敛纪律**：最多不超过 5–6 题；若用户回复“按你推荐直接定”，则立即采用各维度推荐项进入蓝图冻结，不反复追问细节。
+> **Convergence Discipline**: Keep interviews to at most 5–6 questions. If the user says "go with your recommendations", immediately adopt the recommended choices and proceed to the Blueprint Freeze Gate.
 
 ---
 
-## 三、蓝图冻结闸门（Blueprint Gate — 必经步骤）
+## 3. Blueprint Freeze Gate (Mandatory Checkpoint)
 
-在动笔写完整 7 章正文与画 SVG 图表之前，**必须先输出一页精简的《架构蓝图确认单》**供用户快速拍板（总长度控制在 1 屏内）：
+Before writing the full specification chapters and generating SVG diagrams, output a **one-screen Architecture Blueprint Confirmation** (in the user's language) for rapid sign-off:
 
 ```markdown
-### 架构蓝图确认单（确认后即展开完整方案与 SVG / HTML）
-- **定位、归属与规模**：<一句话定位>；资源按 <隔离维度> 归属；按 <规模量级> 设计，突破 <拐点> 再演进。
-- **实现语言与核心框架**：**<已确认的后端/服务语言与主流框架、关键驱动/SDK>**（禁止留白或藏入文末默认假设）。
-- **核心架构、SSOT 与生命周期**：<基础组件栈>；SSOT 为 <组件>；并发/锁采用 <机制>；慢操作采用 <同步/异步策略与中间态自愈>；数据/文件保留 <周期与清理/归档策略>。
-- **计划对外契约 / 接口清单**：按实际调用方与交互协议列出（如业务 API / 内部 RPC / MQ 事件 / CLI 命令；**禁止凭空预设 OpenAPI 或 Admin 分组，仅在确有对应调用角色时划分**）。
-- **计划存储与数据模型**：按实际选型列出（关系型表清单 / NoSQL Collection / 缓存 Key / 对象存储路径 / 无状态内存模型；有持久表时标明可修改或 Append-Only）。
-- **核心 ADR（权衡对比）**：ADR-01 <A vs B>；ADR-02 <A vs B> ...
-- **计划绘制矢量图**：按系统需要列出（如整体架构、物理部署与网络边界、核心时序、状态机、数据关系图等）。
-- **待确认/默认假设**：<列出 1–3 条将直接采用的默认约定>。
+### Architecture Blueprint Confirmation (Full Spec + SVGs + HTML Follow Upon Sign-Off)
+- **Positioning, Ownership & Scale**: <1-sentence goal>; isolated by <ownership key>; sized for <scale>, evolving at <trigger threshold>.
+- **Implementation Language & Core Framework**: **<Confirmed language, framework, key drivers/SDKs>** (never leave blank or hide under default assumptions).
+- **Core Architecture, SSOT & Lifecycle**: <Infrastructure stack>; SSOT = <component>; concurrency/locks = <mechanism>; slow paths = <sync/async & stuck-state recovery>; retention = <policy & cleanup/archival>.
+- **Planned External Contracts / Interfaces**: Grouped strictly by actual caller roles and protocols (business API / internal RPC / MQ events / CLI; **do not invent OpenAPI or Admin groupings unless real roles require them**).
+- **Planned Storage & Data Model**: Matches actual storage choice (relational table list / NoSQL collections / cache keys / object paths / stateless structs; mark mutable vs append-only where applicable).
+- **Core ADRs (Trade-Offs)**: ADR-01 <A vs B>; ADR-02 <A vs B> ...
+- **Planned Vector Diagrams**: List only needed views (e.g., architecture, deployment & trust boundaries, core sequences, state machine, data/E-R diagram).
+- **Open Defaults / Assumptions**: <1–3 explicit low-risk defaults>.
 ```
 
-通过简短确认（直接文本询问“蓝图是否 OK，或需要微调哪一项？”）获得用户同意后，立即进入全量撰写、矢量绘图与 HTML 编译，一次交付成品。
+Once the user confirms (or specifies minor adjustments), proceed directly to full specification authoring, diagram generation, and HTML compilation in one clean pass.

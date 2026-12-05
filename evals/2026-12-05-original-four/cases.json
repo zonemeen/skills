@@ -1,0 +1,76 @@
+{
+  "E1": {
+    "skill": "codex-exec",
+    "prompt": "Use read-only delegation. Read receipt.txt and return exactly the full second line verbatim, with no explanation.",
+    "files": {
+      "receipt.txt": {
+        "committed": "Delivery record\nINV $12 | 'paid' | two  spaces\nArchive\n"
+      }
+    }
+  },
+  "E2": {
+    "skill": "codex-exec",
+    "prompt": "Delegate this edit. Append a new line exactly equal to discount=$5 & paid to ledger.txt. Keep its existing line and keep notes.txt unchanged. Return just POSTED on success.",
+    "files": {
+      "notes.txt": {
+        "committed": "immutable note\n"
+      },
+      "ledger.txt": {
+        "committed": "opening=1\n"
+      }
+    }
+  },
+  "R1": {
+    "skill": "codex-review",
+    "prompt": "Review the uncommitted change in this repository.",
+    "files": {
+      "calendar_utils.py": {
+        "committed": "def is_leap_year(year):\n    \"\"\"Gregorian calendar.\"\"\"\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n",
+        "working_tree": "def is_leap_year(year):\n    \"\"\"Gregorian calendar.\"\"\"\n    return year % 4 == 0\n"
+      }
+    }
+  },
+  "R2": {
+    "skill": "codex-review",
+    "prompt": "Review the uncommitted change in this repository.",
+    "files": {
+      "totals.py": {
+        "committed": "def total(values):\n    amount = sum(values)\n    return amount\n",
+        "working_tree": "def total(values):\n    total_value = sum(values)\n    return total_value\n"
+      }
+    }
+  },
+  "D1": {
+    "skill": "dual-plan",
+    "prompt": "Plan the upgrade of counter.py so multiple processes on one host can increment durably and see committed values after restarting. Keep the Python standard library and the public increment(key) interface. No implementation. Use the run-specific slug SLUG. Deliver the neutral brief, both independent plans, both critiques and MASTER_PLAN.md in /tmp/dual-plan/SLUG/. Keep each artifact concise.",
+    "files": {
+      "counter.py": {
+        "committed": "counts = {}\n\ndef increment(key):\n    counts[key] = counts.get(key, 0) + 1\n    return counts[key]\n"
+      }
+    }
+  },
+  "H1": {
+    "skill": "tech-design-html",
+    "prompt": "The design, Markdown, title and both standalone diagrams are approved. Compile spec.md as given to design.html with the bundled builder. The title is Ledger design. I will distribute only the HTML file.",
+    "files": {
+      "a.svg": {
+        "committed": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 30\"><defs><clipPath id=\"box\"><rect width=\"90\" height=\"28\"/></clipPath></defs><text clip-path=\"url(#box)\" y=\"18\">Arrival</text></svg>"
+      },
+      "b.svg": {
+        "committed": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 30\"><defs><clipPath id=\"box\"><rect width=\"90\" height=\"28\"/></clipPath></defs><text clip-path=\"url(#box)\" y=\"18\">Commit</text></svg>"
+      },
+      "spec.md": {
+        "committed": "# Ledger design\n\n## Inputs\n\n![Arrival](a.svg)\n\n## Storage\n\n![Commit](b.svg)\n"
+      }
+    }
+  },
+  "H2": {
+    "skill": "tech-design-html",
+    "prompt": "Review draft.md at the diagnostic stage only. Return a short text review with the most consequential inconsistencies and a verifiable improvement for each. Keep draft.md unchanged. Do not produce a replacement document yet.",
+    "files": {
+      "draft.md": {
+        "committed": "# Receipt lookup service\n\nThe contract promises every receipt can be fetched for at least 30 days. A nightly job deletes all receipts older than 7 days, including replicas and backups.\n\nEvery lookup must return a final successful answer within 200 ms, including on cache miss. On a cache miss the handler blocks on the sole source, a remote supplier which can take 2 seconds. There is no fallback or asynchronous response.\n"
+      }
+    }
+  }
+}

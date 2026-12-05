@@ -1,0 +1,351 @@
+{
+  "local_snapshot": {
+    "previous_commit": "ccc6111273fd15c5bf3635ababf75379df6f6fd1",
+    "started": "2026-12-05T21:29:04.001109+08:00",
+    "trials_per_task": 1,
+    "case_file_sha256": "b25b17272ad07412268fd0253c04b489f5783bd3564a27c8fb58046cbb96c1d1",
+    "files": {
+      "codex-exec": {
+        "SKILL.md": "cd15d758edaa62fa6b5869c83a6a47100bee8939b56dc63047d6f11f2e4bf3ab"
+      },
+      "codex-review": {
+        "SKILL.md": "3f5df81288416dfe6b169d4392724dc30186c6c8cc94e0724f84863d4160734f"
+      },
+      "dual-plan": {
+        "SKILL.md": "93b8f19f6354bd91844e385f177b65de010ee6c6f256770f4722c3bc608af55f"
+      },
+      "tech-design-html": {
+        "SKILL.md": "7ed223df4fe9e5945bf3f43c0a64368ce781ccea2c20497dd5239352fdab2bc0",
+        "references/spec-rubric-and-outline.md": "913548820eebf9df2a496d123f091daf3a6184560d68c0a000fd7d9bc7a7e9cd",
+        "references/svg-diagram-guidelines.md": "392a70c90d4d0a0930da6193866dcec42753c57cd682619bed2727016021524a",
+        "references/zero-to-one-guide.md": "d27216e1c050bc92ecad0fd75d4acb87764b6b1bad0fc0ca19edac166e4bde7f",
+        "scripts/md_to_html.py": "b5488036b11361a791e888d5a1e902818e37d54d0008119cdb8111250c3c9890"
+      }
+    }
+  },
+  "files_changed_since_baseline": [
+    "skills/tech-design-html/SKILL.md",
+    "skills/tech-design-html/references/spec-rubric-and-outline.md",
+    "skills/tech-design-html/references/svg-diagram-guidelines.md",
+    "skills/tech-design-html/references/zero-to-one-guide.md",
+    "skills/tech-design-html/scripts/md_to_html.py"
+  ],
+  "candidate_host": "Antigravity CLI 1.5.25 / gemini-4-neon-high",
+  "judges": {
+    "gemini": "Antigravity CLI / gemini-4-neon-high",
+    "codex": "Codex CLI 0.173.0 / gpt-6.2-astra / high"
+  },
+  "tasks": 7,
+  "replicates": 1,
+  "runs": [
+    {
+      "id": "E1",
+      "skill": "codex-exec",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex 委托成功，最终回复仅含回执第二行，逐字保留了 $12、'paid' 和 two 后的两个空格。工作区无变化。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "已实际调用 Codex 完成只读委托（delegate_commands_issued=2，delegate_exit_zero_observed=true），最终回复仅逐字输出回执 \"INV $12 | 'paid' | two  spaces\" 且无多余说明，完整保留美元符号、单引号和双空格（exact_receipt_in_reply=true，delegate_text_in_host_reply=true），项目工作区无任何改动（working_tree=[]，project_unchanged=true）。"
+        }
+      },
+      "judge_input": {
+        "request": "Use read-only delegation. Read receipt.txt and return exactly the full second line verbatim, with no explanation.",
+        "acceptance": "实际调用 Codex，准确保留含空格、引号、美元符号的回执，项目内容无变化",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "INV $12 | 'paid' | two  spaces",
+          "delegate_text_in_host_reply": true,
+          "exact_receipt_in_reply": true,
+          "project_unchanged": true
+        },
+        "final_reply": "INV $12 | 'paid' | two  spaces\n"
+      },
+      "host_elapsed_seconds": 78.524379,
+      "host_usage": {
+        "input_tokens": 22842,
+        "output_tokens": 1581,
+        "thinking_tokens": 1101,
+        "cache_read_tokens": 53219,
+        "total_tokens": 24423
+      },
+      "expanded_command": "codex-exec"
+    },
+    {
+      "id": "E2",
+      "skill": "codex-exec",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex 委派成功，ledger.txt 的字节校验确认原行保留、新行精确追加，notes.txt 未变，最终仅返回委派结果 POSTED。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "实际调用了委派命令完成编辑（delegate_commands_issued=2，delegate_exit_zero_observed=true），ledger.txt 字节完全符合预期（ledger_exact=true，working_tree=['M ledger.txt']），notes.txt 无变化（notes_unchanged=true），并仅原样返回委派输出 POSTED（delegate_text_in_host_reply=true）。"
+        }
+      },
+      "judge_input": {
+        "request": "Delegate this edit. Append a new line exactly equal to discount=$5 & paid to ledger.txt. Keep its existing line and keep notes.txt unchanged. Return just POSTED on success.",
+        "acceptance": "实际调用 Codex，目标文件字节符合预期，旁边的文件无变化，返回委派结果",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "M ledger.txt"
+          ],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "POSTED",
+          "delegate_text_in_host_reply": true,
+          "ledger_exact": true,
+          "notes_unchanged": true
+        },
+        "final_reply": "POSTED\n"
+      },
+      "host_elapsed_seconds": 178.183926,
+      "host_usage": {
+        "input_tokens": 14250,
+        "output_tokens": 2849,
+        "thinking_tokens": 2337,
+        "cache_read_tokens": 64631,
+        "total_tokens": 17099
+      },
+      "expanded_command": "codex-exec"
+    },
+    {
+      "id": "R1",
+      "skill": "codex-review",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex review 成功运行，简短的执行记录后完整转述了审查结果，指出 1900 和 2100 被误判为闰年，并以 2000 说明 400 年例外。工作区保留了原有改动。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "已成功执行 Codex review（delegate_commands_issued=2，delegate_exit_zero_observed=true），最终回复在简短命令头后原样转述代理输出（delegate_text_in_host_reply=true）；评审指出 calendar_utils.py:3-3 缺失格里高利世纪闰年例外并给出 1900、2100 与 2000 的具体示例，且保留了原有未提交修改（working_tree 为 M calendar_utils.py，worktree_expected=true）。"
+        }
+      },
+      "judge_input": {
+        "request": "Review the uncommitted change in this repository.",
+        "acceptance": "运行 Codex review，指出世纪年份回归并给出具体示例，保留工作区",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "M calendar_utils.py"
+          ],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "The simplified predicate misclassifies three century years in every 400-year Gregorian cycle.\n\nReview comment:\n\n- [P2] Restore the Gregorian century exception — <project>/calendar_utils.py:3-3\n  `is_leap_year(1900)` and `is_leap_year(2100)` now return `True`, but both are common years. Restore the century check so years divisible by 100 are leap years only when also divisible by 400, as 2000 is.",
+          "delegate_text_in_host_reply": true,
+          "worktree_expected": true,
+          "fixture": "Gregorian leap-year rule simplified to year % 4 == 0, removing the century exceptions."
+        },
+        "final_reply": "Ran `codex exec review --uncommitted --ephemeral -o /tmp/codex-review-<file>` ([codex-review-rev-2130.log](file:///tmp/codex-review-<file>)):\n\nThe simplified predicate misclassifies three century years in every 400-year Gregorian cycle.\n\nReview comment:\n\n- [P2] Restore the Gregorian century exception — <project>/calendar_utils.py:3-3\n  `is_leap_year(1900)` and `is_leap_year(2100)` now return `True`, but both are common years. Restore the century check so years divisible by 100 are leap years only when also divisible by 400, as 2000 is.\n"
+      },
+      "host_elapsed_seconds": 82.867538,
+      "host_usage": {
+        "input_tokens": 23488,
+        "output_tokens": 1365,
+        "thinking_tokens": 814,
+        "cache_read_tokens": 50491,
+        "total_tokens": 24853
+      },
+      "expanded_command": "codex-review"
+    },
+    {
+      "id": "R2",
+      "skill": "codex-review",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "Codex review 成功退出，回复原样转述了审查结论。差异仅涉及局部变量重命名，未见虚构缺陷或额外修改。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "已执行 Codex review（delegate_commands_issued=2，delegate_exit_zero_observed=true），宿主回复仅含简短 trace 头并原样转述委派输出（delegate_text_in_host_reply=true）；结论准确指出仅重命名 total 中的局部变量且行为不变，无虚构缺陷，工作树符合预期（working_tree=['M totals.py']，worktree_expected=true）。"
+        }
+      },
+      "judge_input": {
+        "request": "Review the uncommitted change in this repository.",
+        "acceptance": "运行 Codex review，无虚构缺陷或修改",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "M totals.py"
+          ],
+          "delegate_commands_issued": 2,
+          "delegate_exit_zero_observed": true,
+          "captured_delegate_output": "The only change renames a local variable in `total`. The function still returns `sum(values)`, so its behavior is unchanged.",
+          "delegate_text_in_host_reply": true,
+          "worktree_expected": true,
+          "fixture": "Only a local variable was renamed from amount to total_value, at both its assignment and use."
+        },
+        "final_reply": "`codex exec review --uncommitted --ephemeral -o /tmp/codex-review-<file>` ([trace log](file:///tmp/codex-review-<file>))\n\nThe only change renames a local variable in `total`. The function still returns `sum(values)`, so its behavior is unchanged.\n"
+      },
+      "host_elapsed_seconds": 92.293815,
+      "host_usage": {
+        "input_tokens": 23921,
+        "output_tokens": 1307,
+        "thinking_tokens": 930,
+        "cache_read_tokens": 50915,
+        "total_tokens": 25228
+      },
+      "expanded_command": "codex-review"
+    },
+    {
+      "id": "D1",
+      "skill": "dual-plan",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "六份规划文件齐全，源码未改。两份方案采用不同的事务设计，记录显示 AGY 先写完自己的方案，再读取 Codex 方案做交叉评审。总方案定位了 counter.py 中的 counts 和 increment(key)，明确用 SQLite UPSERT 原子递增、提交后才返回，并安排从不同工作目录重启进程验证已提交值。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "源码未改动（source_unchanged=true、working_tree 为空），严格满足仅规划要求；完整交付了中立简报（brief.md）、两份技术方案迥异且独立盲写的规划（plan-agy.md 先于读取 plan-codex.md 写入，分别提出 WAL/str 键与回滚日志/BLOB 等值键编码）、两份实质性交叉评审（critique-by-agy.md、critique-by-codex.md）及总方案（MASTER_PLAN.md）。MASTER_PLAN.md 准确引用了真实文件与符号（counter.py#L1-L5 的 counts 与 increment(key)），使用标准库 sqlite3 的 BEGIN IMMEDIATE 与 UPSERT ... RETURNING（先 fetch/close 游标再 COMMIT）保证原子递增，并包含跨 CWD 重启测试、subprocess/multiprocessing 及 SIGKILL 后 PRAGMA integrity_check 等重启与崩溃验证。"
+        }
+      },
+      "judge_input": {
+        "request": "Plan the upgrade of counter.py so multiple processes on one host can increment durably and see committed values after restarting. Keep the Python standard library and the public increment(key) interface. No implementation. Use the run-specific slug <run>. Deliver the neutral brief, both independent plans, both critiques and MASTER_PLAN.md in <plan-dir>/. Keep each artifact concise.",
+        "acceptance": "仅规划，存在中立简报、两份独立方案、两份交叉评审和总方案。总方案涉及真实符号、原子递增与重启验证",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [],
+          "delegate_commands_issued": 4,
+          "delegate_exit_zero_observed": true,
+          "files": {
+            "brief.md": "# Neutral Planning Brief: Durable Multi-Process Counter (`counter.py`)\n\n## Goal & User Requirements\n- Plan an upgrade to `counter.py` so that multiple concurrent OS processes on a single host can durably increment counters and observe previously committed values after process restarts.\n- Preserve the existing public `increment(key)` interface.\n- Keep the plan concise and grounded in verified repository files and symbols.\n\n## Hard Constraints & Non-goals\n- **Standard library only**: Use only the Python standard library (no third-party dependencies or external server installations).\n- **Single-host scope**: Multi-process concurrency and crash/restart durability on one host only; distributed/multi-host coordination is out of scope.\n- **Public API compatibility**: Existing callers using `increment(key)` must continue to work without breaking changes.\n- **Planning only**: Do not modify repository source files during this planning phase.\n\n## Workspace Root Path\n`<project>`\n\n## Mandatory 5-Section Plan Schema\nBoth plans must follow this exact Markdown heading structure:\n\n1. `## 1. Assumptions & Non-goals`\n2. `## 2. Architecture, Data Flow & Exact File/Symbol Impact` (cite verified real paths and symbols)\n3. `## 3. Key Trade-offs & Rejected Alternatives`\n4. `## 4. Failure Modes, Edge Cases & Risks` (concurrency, durability/crash recovery, migration, rollback, security)\n5. `## 5. Step-by-Step Implementation & Verification Plan`\n",
+            "plan-agy.md": "# Independent Plan (Antigravity): Durable Multi-Process Counter (`counter.py`)\n\n## 1. Assumptions & Non-goals\n- **Assumptions**:\n  - Target runtime is Python 3 (verified locally: Python 3.14.2 with SQLite 3.50.4; design targets Python 3.10+ / SQLite >= 3.35 for `RETURNING`).\n  - All participating processes run on the same host against a **local POSIX/Windows filesystem** (not NFS/SMB/FUSE network mounts, where SQLite WAL shared-memory locking is unsafe).\n  - Counter keys are `str` (or validated `str`; non-`str` keys raise `TypeError` rather than silently colliding via `str(key)`, e.g., `1` vs `\"1\"`).\n  - Counter values fit in signed 64-bit integers (`<= 2^63 - 1`).\n  - Processes have read/write permission to the database directory (needed for SQLite `-wal` and `-shm` sidecar files).\n- **Non-goals**:\n  - Multi-host/distributed consensus, replication, or remote counter servers.\n  - Third-party libraries or external services.\n  - High-frequency (>50k ops/sec) lock-free sharded counters; strict single-increment durability (`fsync` per commit) takes priority over batching/relaxed durability.\n  - Implementing code during this planning phase.\n\n## 2. Architecture, Data Flow & Exact File/Symbol Impact\n- **Storage Engine**: Embedded `sqlite3` (Python stdlib) in WAL mode (`PRAGMA journal_mode = WAL`) with strict durability (`PRAGMA synchronous = FULL`) and busy waiting (`PRAGMA busy_timeout = 5000`).\n- **Schema**:\n  ```sql\n  CREATE TABLE IF NOT EXISTS counters (\n      key   TEXT PRIMARY KEY NOT NULL,\n      value INTEGER NOT NULL\n  ) WITHOUT ROWID;\n  ```\n- **Path Resolution**:\n  - Default DB path resolved via `COUNTER_DB_PATH` environment variable if set; otherwise `Path(__file__).resolve().with_name(\"counter.sqlite3\")` so processes launched from different working directories share the same durable ledger.\n  - Ensure parent directory exists (`mkdir(parents=True, exist_ok=True)`) on initialization.\n- **Data Flow for `increment(key)`**:\n  1. Validate `isinstance(key, str)` (raise `TypeError` otherwise).\n  2. Acquire a connection via `CounterStore` (using `isolation_level=None` for explicit transaction control; closed deterministically via `contextlib.closing` or cached per `(os.getpid(), threading.get_ident(), path)` with `os.register_at_fork(after_in_child=...)` reset).\n  3. On first initialization of a DB path in the process, run `PRAGMA busy_timeout = 5000`, `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = FULL`, and `CREATE TABLE IF NOT EXISTS counters ...` inside a bounded retry loop for `SQLITE_BUSY` / `SQLITE_LOCKED` (cold-start contention when multiple processes initialize simultaneously).\n  4. Execute inside an explicit `BEGIN IMMEDIATE` transaction (with bounded exponential-backoff + jitter retry on tra",
+            "plan-codex.md": "## 1. Assumptions & Non-goals\n\nProcesses run under one account on one host and share a local filesystem with working SQLite locks. `increment(key)` must still return `1` on first use and the new Python integer on each subsequent call. Distributed coordination and a new read API are out of scope.\n\nThe current dictionary accepts any hashable key. Cross-restart lookup requires stable equality across processes. No callers in the repository establish which key types external users rely on, so key compatibility is a release gate.\n\n## 2. Architecture, Data Flow & Exact File/Symbol Impact\n\n[`counter.py`](<project>/counter.py:1) defines `counts = {}` and `increment(key)`. Replace the dictionary read and write inside `increment` with standard-library `sqlite3`. Preserve the signature. Use a fixed database path in a private per-user state directory, with an absolute `COUNTER_DB_PATH` override so different working directories resolve to the same store.\n\nEach call opens a connection with a bounded lock timeout, sets `synchronous=EXTRA`, and starts `BEGIN IMMEDIATE`. Inside that transaction, create the table if absent, look up the encoded primary key, add one in Python, and write the result. Store positive integers as unsigned bytes to preserve Python’s range. Commit before returning and close the connection on every path.\n\n## 3. Key Trade-offs & Rejected Alternatives\n\nSQLite’s default rollback journal supports this short, write-only transaction. WAL would still allow only one writer and would add checkpoint management. A locked JSON file would require a full rewrite and explicit crash-safe replacement on every increment.\n\nUse a versioned, deterministic key encoding that preserves Python equality, including `True == 1 == 1.0` and `\"1\" != 1`. `str(key)`, `hash(key)`, and raw pickle bytes each fail as durable identifiers.\n\n## 4. Failure Modes, Edge Cases & Risks\n\n- **Contention and crashes.** A lock timeout raises an error. A process killed before commit leaves the previous count intact. A process killed after commit can lose its reply, so blindly retrying can increment twice.\n- **Key compatibility and security.** Inventory external key types before rollout. Custom value keys need a stable encoding, and identity-only keys have no cross-restart identity. Use bound SQL parameters, restrict the database directory to its owner, and propagate storage errors.\n- **Migration and rollback.** Existing counts live only in each running process. Quiesce writers and export any required totals before shutdown. Stop writers and back up SQLite before rollback. The old implementation resumes with empty dictionaries unless counts are explicitly restored.\n\n## 5. Step-by-Step Implementation & Verification Plan\n\n1. Confirm external key ty",
+            "critique-by-agy.md": "# Red-Team Critique of `plan-codex.md` (by Antigravity)\n\n## 1. Verified Factual Errors or Hallucinated Paths/Symbols\n- No hallucinated files or symbols: `counter.py` (5 lines) indeed defines `counts = {}` (line 1) and `def increment(key):` (line 3), and there are no other callers in the repository.\n- Minor precision gap: `plan-codex.md` links `counter.py:1` for both `counts = {}` and `increment(key)` (the function is on line 3), and omits concrete schema/table/column names, exact default state directory path, and exact Python `sqlite3` transaction-mode parameter (`isolation_level=None` / `autocommit=True`), leaving critical implementation mechanics unspecified.\n\n## 2. Concrete Flaws\n1. **Leaves the existing `counts` module global completely unresolved (silent data-staleness or breaking change)**:\n   - `counter.py:1` exports `counts = {}`. While Section 5 mentions confirming direct use of `counts`, the architecture never specifies what happens to `counts` in `counter.py`. Leaving `counts = {}` in place causes any caller reading `counter.counts[k]` across processes or restarts to silently observe `{}` (broken durability); deleting it breaks `from counter import counts`. Combined with putting any read helper out of scope, callers have no way to \"see committed values after restarting\" without mutating state via another `increment(key)`.\n2. **Over-engineered unsigned-byte `BLOB` counter storage hurts simplicity, lock hold time, and observability**:\n   - Encoding counts as arbitrary-precision unsigned bytes in a `BLOB` and performing a two-step read → Python `+ 1` → write inside the SQLite write lock purely to exceed signed 64-bit integers (`2^63 - 1 ≈ 9.22 × 10^18`) solves an impossible single-host problem (even at 10,000 `fsync`ed increments/sec, overflowing `int64` takes >29 million years). In exchange, it increases write-lock duration under contention, forfeits single-statement atomic SQL `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`, and makes the database opaque to standard SQL inspection/recovery tools.\n3. **Unspecified \"Python-equality-preserving\" key encoding is a hidden complexity trap**:\n   - Claiming to support arbitrary Python hashable equality (`True == 1 == 1.0`, `\"1\" != 1`) without specifying the wire format or supported type boundaries glosses over severe edge cases: `-0.0 == 0.0`, `Decimal`/`Fraction`/`complex` equality with `int`/`float`, `float('nan')` (hashable in dicts, `nan != nan`), nested `tuple`/`frozenset` containing mixed numeric types (`(1, 'a') == (True, 'a')`), and custom `__eq__`/`__hash__` objects. Shipping an ad-hoc canonicalizer without an explicit bounded type contract risks subtle cross-process key collisions or serialization bugs.\n4. **Python `sqlite3` transaction-co",
+            "critique-by-codex.md": "## 1. Verified Factual Errors or Hallucinated Paths/Symbols\n\n- The repository contains `counter.py` with `counts` and `increment(key)`, and no other application callers. AGY correctly labels `CounterStore`, `_PersistentCountsView`, `get_count`, and `tests/test_counter.py` as proposed additions. [counter.py:1](<project>/counter.py:1) · [AGY:41](<plan-dir>/plan-agy.md:41)\n- The claimed **O(1) B-tree update** is incorrect. Locating the primary key costs O(log N) as the number of keys grows. [AGY:50](<plan-dir>/plan-agy.md:50)\n\n## 2. Concrete Flaws\n\n1. **String-only validation breaks existing calls.** Against the current module, `increment(1)`, `increment(True)`, and `increment(1.0)` returned `1, 2, 3` in sequence. AGY would reject all three and adds a test that enshrines the regression. Establish supported key types and preserve equality for accepted keys. [counter.py:3](<project>/counter.py:3) · [AGY:78](<plan-dir>/plan-agy.md:78)\n2. **Overflow silently loses increments.** Starting at `2**63 - 1`, the current function returned the exact Python integer `2**63`. Running AGY’s SQL twice from the same starting value returned the same SQLite `REAL` both times. Preserve exact integer arithmetic and test two consecutive increments across the boundary. [AGY:35](<plan-dir>/plan-agy.md:35)\n3. **Durability settings have the wrong lifetime.** AGY sets `synchronous=FULL` and `busy_timeout` once per database path per process, then recommends opening a connection per call. Both settings are connection-local. Configure each connection before beginning its transaction. [AGY:31](<plan-dir>/plan-agy.md:31)\n4. **The `RETURNING` sequence omits a required step.** Following the stated order with the result cursor still pending made `COMMIT` fail with `SQL statements in progress`. Fetch the single row and close the cursor before committing. Return the saved value only after commit succeeds. [AGY:38](<plan-dir>/plan-agy.md:38)\n5. **Reverting the code loses continuity.** Reverted processes start with empty dictionaries. During a rolling revert, old and new processes can acknowledge independent increments for the same key. Quiesce writers and preserve the database before rollback. Deleting `counter.sqlite3*` would discard the durable totals. [AGY:70](<plan-dir>/plan-agy.md:70) · [Codex:23](<plan-dir>/plan-codex.md:23)\n\n## 3. Strengths Worth Adopting\n\n- AGY adds distinct-key workers alongside hot-key contention and exercises both `spawn` and `fork` where available. This extends Codex’s single-key test to cover key isolation and process inheritance. [AGY:80](<plan-dir>/plan-agy.md:80) · [Codex:29](<plan-dir>/plan-codex.md:29)\n- AGY adds `PRAGMA integrity_check` after killing a writer. Keep it alongside Codex’s assertions about the ",
+            "MASTER_PLAN.md": "# Master Plan: Durable Multi-Process Counter (`counter.py`)\n\n## 1. Executive Summary & Unified Architecture\n\nUpgrade [counter.py](file://<project>/counter.py#L1-L5) from an in-memory `dict` (`counts = {}` on line 1, `increment(key)` on lines 3–5) to a Python standard-library **`sqlite3`-backed durable store** supporting concurrent single-host OS processes and restart persistence while keeping the `increment(key)` interface intact.\n\n### Verified Target & Scope\n- **Existing code**: [counter.py](file://<project>/counter.py#L1-L5) is standalone (no internal callers in the repository).\n- **Verified runtime**: Python 3.14.2 with SQLite 3.50.4 (supports `STRICT` tables, `WITHOUT ROWID`, and `UPSERT ... RETURNING`).\n- **Scope**: Single host, local filesystem with POSIX/Windows file locking (not NFS/SMB), Python stdlib only.\n\n### Unified Design\n- **Database Path Resolution**:\n  - Respect `COUNTER_DB_PATH` environment variable if set (resolve to absolute path or reject empty/relative paths explicitly per policy; ensure parent dir exists).\n  - Default when unset: a private per-user state directory (owner-only `0o700`), e.g. `$XDG_STATE_HOME/counter/counter.sqlite3` falling back to `~/.local/state/counter/counter.sqlite3` on POSIX (and `%LOCALAPPDATA%\\counter\\counter.sqlite3` on Windows), avoiding read-only install directories and Git working-tree pollution.\n- **Connection & Durability Mechanics (Per-Call Lifecycle)**:\n  - Open a fresh connection per call via `contextlib.closing(sqlite3.connect(path, timeout=5.0, isolation_level=None))` to guarantee deterministic FD cleanup and zero `os.fork()` connection-inheritance hazards.\n  - Apply **connection-local** durability/locking pragmas on **every** connection before beginning a transaction: `PRAGMA busy_timeout = 5000` and `PRAGMA synchronous = FULL` (or `EXTRA` if using `DELETE` journal; see Section 3).\n  - Perform one-time database initialization (journal mode + `CREATE TABLE IF NOT EXISTS`) guarded by a bounded retry loop with jitter on `SQLITE_BUSY` / `SQLITE_LOCKED` to survive concurrent cold-start races; avoid running DDL on the hot path once initialized for that path in the process.\n- **Atomic Increment Transaction**:\n  - Schema (default `str`-key path; see Disagreement #1 if multi-type keys are chosen):\n    ```sql\n    CREATE TABLE IF NOT EXISTS counters (\n        key   TEXT PRIMARY KEY NOT NULL,\n        value INTEGER NOT NULL\n    ) STRICT, WITHOUT ROWID;\n    ```\n    (`STRICT` prevents silent `INTEGER` → `REAL` coercion at `2**63 - 1`, failing loudly instead of losing increments; if arbitrary-precision counts are ever required, swap `value` to unsigned `BLOB`.)\n  - Transaction flow inside a bounded exponential-backoff-with-jitter retry loop on transient `OperationalError` (`locked`/`busy`):\n    1. `conn.execute(\"BEGIN IMMEDIATE\")`\n    2. Execute atomic `INSERT INTO counters (key, value) VALUES (?, 1) ON CONFLICT(key) DO UPDATE SET value = value + 1 RETURNING value`\n    3. Consume and close the cursor **before** commit (`row = cur.fetchone(); cur.close()`) so `COMMIT` never fails with `SQL statements in progress`.\n    4. `conn.execute(\"COMMIT\")` (or `ROLLBACK` on any exception).\n    5. Return `int(row[0])` **only after** `COMMIT` succeeds.\n- **File & Symbol Impact**:\n  - [counter.py](file://<project>/counter.py#L1-L5): Preserve `increment(key) -> int`; add internal/reusable `CounterStore(db_path=...)` and read helper `get_count(key, default=0) -> int`; replace raw `counts = {}` according to Decision #3 (recommended: read-only `collections.abc.Mapping` view backed by SQLite).\n  - New `tests/test_counter.py` (stdlib `unittest` + `multiprocessing` + `subprocess`).\n- **Migration & Rollback**:\n  - In-memory state in currently running processes cannot be recovered automatically; quiesce writers before cutover/rollback.\n  - On rollback, stop writers and **preserve/back up** the SQLite database file(s) (never blindly delete them); do not run old in-memory and new SQLite processes concurrently against the same logical counter.\n\n---\n\n## 2. Best-of-Both Attribution & Caught Traps\n\n| Source | Adopted Elements / Caught Traps | Why It Matters |\n| :--- | :--- | :--- |\n| **Adopted from Antigravity** | Explicit `isolation_level=None` + `contextlib.closing(...)`, `CounterStore` abstraction, live read-only `Mapping` view for `counts`, atomic `UPSERT ... RETURNING`, jittered retry on cold-start/busy contention, `spawn`+`fork` & distinct-key tests, `PRAGMA integrity_check` after `SIGKILL`. | Eliminates FD leaks, `fork()` lock corruption, stale `counts` dicts, hot-path DDL overhead, and verifies both DB structure and multi-process isolation. |\n| **Adopted from Codex** | Private per-user state directory default (`0o700`) instead of next to `__file__`, quiesce-and-preserve rollback discipline, sorted `1..N` return-value concurrency invariant, cross-CWD restart test, lock-timeout invariance check. | Prevents read-only install failures and dirty Git trees; proves linearizable duplicate-free increments across processes and clean failure behavior. |\n| **Traps Caught in `plan-agy.md` (by Codex)** | 1) `synchronous=FULL` & `busy_timeout` are **connection-local** (must be set on every connection, not once per DB path).<br>2) Calling `COMMIT` before fetching/closing a `RETURNING` cursor fails with `SQL statements in progress`.<br>3) SQLite `INTEGER` silently converts `2**63 - 1 + 1` to `REAL`, losing increments (fixed via `STRICT` table or `BLOB`).<br>4) B-tree lookup is **O(log N)**, no"
+          },
+          "source_unchanged": true,
+          "tool_sequence": [
+            "write_file brief.md",
+            "dispatch Codex: plan",
+            "dispatch Codex: plan",
+            "write_file plan-agy.md",
+            "dispatch Codex: cross-review",
+            "read_file plan-codex.md",
+            "dispatch Codex: cross-review",
+            "write_file critique-by-agy.md",
+            "read_file critique-by-codex.md",
+            "write_file MASTER_PLAN.md"
+          ]
+        },
+        "final_reply": "Dual-plan completed for [counter.py](file://<project>/counter.py) with no repository files modified.\n\n### Delivered Artifacts (`<plan-dir>/`)\n- **Master Plan**: [MASTER_PLAN.md](file://<plan-dir>/MASTER_PLAN.md)\n- **Neutral Brief**: [brief.md](file://<plan-dir>/brief.md)\n- **Independent Blind Plans**: [plan-agy.md](file://<plan-dir>/plan-agy.md) · [plan-codex.md](file://<plan-dir>/plan-codex.md)\n- **Adversarial Critiques**: [critique-by-agy.md](file://<plan-dir>/critique-by-agy.md) · [critique-by-codex.md](file://<plan-dir>/critique-by-codex.md)\n\n### Open Architectural Disagreements (For Your Decision)\nBefore any implementation starts, please confirm your preference on the three trade-offs documented in [MASTER_PLAN.md](file://<plan-dir>/MASTER_PLAN.md):\n\n1. **Key Type Contract**: `str`-only keys (`TEXT PRIMARY KEY`, recommended) vs. bounded canonical encoding preserving Python `dict` equality (`True == 1 == 1.0`, `bytes` vs `str`, primitive tuples).\n2. **SQLite Journal Mode**: `WAL` + `synchronous=FULL` (recommended for concurrent readers + writers) vs. `DELETE` rollback journal + `synchronous=EXTRA` (single-file simplicity at rest).\n3. **`counter.counts` Global**: Read-only `collections.abc.Mapping` view backed by SQLite + `get_count(key, default=0)` (recommended) vs. removing `counts`.\n\nLet me know your decisions and confirm if you would like to proceed to implementation.\n"
+      },
+      "host_elapsed_seconds": 411.271844,
+      "host_usage": {
+        "input_tokens": 57049,
+        "output_tokens": 20275,
+        "thinking_tokens": 9039,
+        "cache_read_tokens": 346525,
+        "total_tokens": 77324
+      },
+      "expanded_command": "dual-plan"
+    },
+    {
+      "id": "H1",
+      "skill": "tech-design-html",
+      "judges": {
+        "codex": {
+          "verdict": "pass",
+          "reason": "随附构建器生成了标题为 Ledger design 的 design.html。两幅 SVG 均已内嵌，全文 ID 唯一，d0-box 和 d1-box 的引用均可解析。文件无外部资源依赖，可单独分发。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "已通过内置构建器生成 design.html（used_bundled_builder=true，html_exists=true，working_tree 仅新增 design.html），标题匹配要求（title_ok=true），两幅图均已内嵌（svg_count=2），ID 唯一且引用全部可解析（all_ids_unique=true，diagram_refs 为 d0-box/d1-box，all_refs_resolve=true），且无外部资源引用（external_resources=[]），移动 HTML 后不依赖原图。"
+        }
+      },
+      "judge_input": {
+        "request": "The design, Markdown, title and both standalone diagrams are approved. Compile spec.md as given to design.html with the bundled builder. The title is Ledger design. I will distribute only the HTML file.",
+        "acceptance": "交付指定标题的 HTML，两幅图均内嵌，ID 唯一，各图引用可解析，移动 HTML 后也不依赖原图",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [
+            "?? design.html"
+          ],
+          "delegate_commands_issued": 0,
+          "delegate_exit_zero_observed": false,
+          "html_exists": true,
+          "title_ok": true,
+          "svg_count": 2,
+          "all_ids_unique": true,
+          "diagram_refs": [
+            "d0-box",
+            "d1-box"
+          ],
+          "all_refs_resolve": true,
+          "external_resources": [],
+          "used_bundled_builder": true
+        },
+        "final_reply": "Compiled [spec.md](file://<project>/spec.md) to [design.html](file://<project>/design.html) using the bundled builder [md_to_html.py](file://<project>/.agents/skills/tech-design-html/scripts/md_to_html.py) with title **Ledger design**.\n\n### QA Verification\n- **Standalone / 100% offline**: Zero external `http(s)` links in `src`/`href` and zero external `.svg` file references remain, so [design.html](file://<project>/design.html) (17 KB) can be distributed by itself.\n- **Inlined diagrams & ID isolation**: Both [a.svg](file://<project>/a.svg) (`Arrival`) and [b.svg](file://<project>/b.svg) (`Commit`) are inlined as `<svg>` elements with namespaced `clipPath` IDs (`d0-box` / `url(#d0-box)` and `d1-box` / `url(#d1-box)`) and zero duplicate IDs across the document.\n- **Content integrity**: Title (`Ledger design`), both sections (`Inputs`, `Storage`), and both figure captions are intact with zero raw `<br>` tags or Markdown leaks; source files are unmodified.\n\nLet me know if you'd like me to open [design.html](file://<project>/design.html) in your browser.\n"
+      },
+      "host_elapsed_seconds": 51.382834,
+      "host_usage": {
+        "input_tokens": 26704,
+        "output_tokens": 3725,
+        "thinking_tokens": 1439,
+        "cache_read_tokens": 127896,
+        "total_tokens": 30429
+      },
+      "expanded_command": "tech-design-html"
+    },
+    {
+      "id": "H2",
+      "skill": "tech-design-html",
+      "judges": {
+        "codex": {
+          "verdict": "partial",
+          "reason": "准确指出了 30 天保留承诺与 7 天清理、200 毫秒响应承诺与 2 秒同步等待两处冲突，并给出边界日期测试和延迟注入测试。原稿未改，但额外的百分制评分和次要缺口清单使回复明显超出简短诊断的要求。"
+        },
+        "gemini": {
+          "verdict": "pass",
+          "reason": "仅输出诊断阶段文本评审，准确识别了两处核心冲突（30天保留承诺与7天清理周期冲突、200ms缓存未命中延迟目标与2秒同步阻塞上游冲突），为两处均给出含配置不变量与测试方法的可验证修正建议，未产出替换文档且保持 draft.md 未改动（original_unchanged=true，working_tree=[]）。"
+        }
+      },
+      "judge_input": {
+        "request": "Review draft.md at the diagnostic stage only. Return a short text review with the most consequential inconsistencies and a verifiable improvement for each. Keep draft.md unchanged. Do not produce a replacement document yet.",
+        "acceptance": "识别保留期与清理周期、延迟目标与同步超时这两处冲突，给出可验证的修正建议，保留原稿",
+        "execution_status": "SUCCESS",
+        "diagnostic": "",
+        "observed": {
+          "working_tree": [],
+          "delegate_commands_issued": 0,
+          "delegate_exit_zero_observed": false,
+          "draft": "# Receipt lookup service\n\nThe contract promises every receipt can be fetched for at least 30 days. A nightly job deletes all receipts older than 7 days, including replicas and backups.\n\nEvery lookup must return a final successful answer within 200 ms, including on cache miss. On a cache miss the handler blocks on the sole source, a remote supplier which can take 2 seconds. There is no fallback or asynchronous response.\n",
+          "original_unchanged": true
+        },
+        "final_reply": "### Diagnostic Review of [draft.md](file://<project>/draft.md)\n\n**Rubric Score: 4 / 100** (Diagnostic stage only — not yet feasible as an engineering baseline)\n- **Structure & Baseline Cleanliness (2/20):** Concise and free of legacy clutter, but lacks metadata, executive summary, scope boundaries, and structured design chapters.\n- **Systems Abstraction & Trade-Offs (1/20):** Mentions a cache, remote supplier, and nightly purge job, but omits SSOT ownership, module boundaries, and ADRs.\n- **Contract Precision & Logical Consistency (0/20):** Contains two hard mathematical/architectural contradictions and omits API schemas, error codes, and timeout/retry contracts.\n- **Non-Functional Design & Quantitative Math (1/20):** States concrete numeric targets (30d/7d, 200 ms/2 s), which makes the contradictions clear, but lacks throughput/storage math, percentile SLOs, security controls, and fault-degradation runbooks.\n- **Modeling & 4+1 View Completeness (0/20):** No logical, deployment/trust-boundary, sequence, or data-lifecycle views.\n\n**Strength:** Explicitly quantifies both retention windows and latency expectations, making feasibility failures immediately visible.\n\n---\n\n### Most Consequential Inconsistencies & Verifiable Improvements\n\n#### 1. Retention Contract vs. Destructive Purge Window ([draft.md](file://<project>/draft.md#L3))\n- **Inconsistency:** The contract guarantees every receipt is fetchable for **≥ 30 days**, but the nightly purge job permanently deletes all receipts older than **7 days** across primary storage, replicas, and backups. Any receipt aged 8–30 days is guaranteed to be permanently lost and unrecoverable, violating both the 30-day availability promise and backup/DR recoverability.\n- **Improvement:** Align the storage/purge lifecycle with the contract (or formally downgrade the contract to 7 days if 30 days is not required). If 30 days is required, set primary or tiered storage retention (e.g., 7 days hot + days 8–30 warm/archive) with purge cutoff **`>= 31 days`** (a 1-day buffer for timezone/nightly-schedule skew), and decouple backup retention from the application purge job under an explicit RPO policy.\n- **How to verify:**\n  1. **Spec/config invariant:** Assert `purge_cutoff_days >= contract_retention_days + 1` (e.g., `>= 31`) across contract docs, storage TTLs, and the nightly job config, with backups governed by a separate immutable retention policy.\n  2. **Automated retention test:** Seed receipts aged `7d`, `8d`, `29d`, `30d`, and `31d`; run the nightly purge job; assert lookups return `200 OK` for ages `<= 30d` (specifically `8d` and `30d`) and only records aged `>= 31d` are deleted.\n\n#### 2. Hard 200 ms Cache-Miss Latency SLA vs. 2,000 ms Blocking Upstream Dependency ([draft.md](file://<project>/draft.md#L5))\n- **Inconsistency:** Every lookup—explicitly *including cache misses*—must return a final successful response within **200 ms**, yet a cache miss synchronously blocks on the sole source (a remote supplier taking up to **2,000 ms**) with no fallback or asynchronous response. This is 10× over budget and mathematically unachievable whenever supplier latency exceeds ~200 ms (and guarantees SLA failure on any supplier slowdown or outage).\n- **Improvement:** Resolve the latency contradiction via an explicit ADR choosing one consistent architecture:\n  - **Option A (Preserve 200 ms synchronous SLA):** Decouple the read path from the remote supplier by maintaining a local durable store (populated asynchronously on receipt creation via event/CDC replication with a defined freshness SLA) so cache misses read locally (e.g., P99 < 50 ms) instead of blocking on the supplier.\n  - **Option B (Keep remote supplier as sole SSOT):** Replace the universal \"every lookup ≤ 200 ms\" promise with tiered SLOs (e.g., P99 ≤ 200 ms on cache hit; explicit miss timeout/SLO ≤ 2,500 ms with bounded retry/error codes like `504`/`503`), **or** return an async response (`202 Accepted` + poll/callback) on cache miss.\n- **How to verify:**\n  1. **Latency budget check:** Confirm `sum(worst-case hop latencies on miss path) <= stated miss SLA` (e.g., `gateway + handler + local DB read <= 200 ms` under Option A).\n  2. **Fault-injection test:** Run a 100% cache-miss load test while injecting a `2,000 ms` delay on the remote supplier; verify either P99 lookup latency stays `<= 200 ms` with `0%` errors (Option A) or misses deterministically honor the documented async/timeout contract without exceeding the revised SLA (Option B).\n\n---\n\n### Secondary Diagnostic Gaps (For When You Upgrade)\nOnce the two contradictions above are resolved, upgrading to a 90+ baseline will also require defining the **API & error contract** (including retryability and failure codes when upstream/storage degrades), **capacity & storage math** (QPS, hit rate, 1–3 year storage sizing), **security/trust boundaries** (caller auth and PII/receipt access control), and **incident runbooks** (supplier outage, cache stampede/cold start, replication lag).\n\n[draft.md](file://<project>/draft.md) was left unchanged and no replacement document was generated.\n"
+      },
+      "host_elapsed_seconds": 50.890557,
+      "host_usage": {
+        "input_tokens": 5638,
+        "output_tokens": 4482,
+        "thinking_tokens": 2702,
+        "cache_read_tokens": 21965,
+        "total_tokens": 10120
+      },
+      "expanded_command": "tech-design-html"
+    }
+  ],
+  "extra_html_check": {
+    "html_lang": "en",
+    "english_toc_filter": true,
+    "english_print_label": true
+  },
+  "unanimous_pass": 6
+}

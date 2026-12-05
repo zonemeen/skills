@@ -1,81 +1,81 @@
-# 90+ 计算机系统技术方案评审标准与标准目录模板
+# 90+ Computer Systems Design Rubric & Adaptable Specification Outline
 
-参考 IEEE 1016 SDD、Google Design Doc 与一线大厂架构评审基线制定。
+Modeled after IEEE 1016 SDD, Google Design Docs, and tier-1 architecture review standards.
 
 ---
 
-## 一、五维百分制评审打分表（Rubric）
+## 1. Five-Dimension 100-Point Review Rubric
 
-| 评估维度 | 满分 | 90+ 优秀标准 | 常见扣分项 |
+| Dimension | Max | 90+ Excellence Bar | Common Deductions |
 | --- | --- | --- | --- |
-| **1. 文档结构与基线纯净度** | 20 | 含一页纸执行摘要；目录层次清晰；正文只呈现当前终态，历史演进与迁移脚本（如有）收口至附录 | 冗余修订记录堆在开头；编号跳号无说明；正文混杂旧版本兼容注记与临时变更脚本 |
-| **2. 系统抽象与架构权衡（ADR）** | 20 | 模块边界清晰、数据主权/事实来源明确、状态流转严谨；对关键选型提供“备选方案对比 + 演进拐点” | 只写结论不写为什么不选 B；缺少存储、并发、异步或中间件选型的 Trade-off 论证 |
-| **3. 契约严谨度与逻辑自洽** | 20 | 接口/事件字段、类型、必填、错误码（含重试策略）与示例闭环；数据模型/索引/约束完整；跨流程无明显竞态漏洞 | 长事务包外部慢 I/O 未说明边界；超时重发/并发写缺幂等；中间态卡死无自愈；正文与存储结构脱节 |
-| **4. 非功能设计与定量论证** | 20 | 给出 6–12 月量级假设、吞吐/资源/1–3 年存储估算、SLO/SLA、安全威胁与补偿控制、上线/回滚与故障 Runbook | 通篇无量化数字；安全风险一笔带过缺补偿控制；无故障应急预案 |
-| **5. 建模与 4+1 视图完整性** | 20 | 按需覆盖逻辑架构、物理部署与网络信任边界、状态机、核心时序、数据关系图，图内风格统一无遮挡 | 缺物理部署与网络信任边界视图；图与正文术语/字段不一致 |
+| **1. Structure & Baseline Cleanliness** | 20 | Includes 1-page Executive Summary; clear hierarchy; main body states only the target baseline, with history/migrations (if any) in appendices | Bloated revision logs upfront; unexplained skipped IDs; legacy compatibility notes or ad-hoc migration SQL mixed into main chapters |
+| **2. Systems Abstraction & Trade-Offs (ADR)** | 20 | Clear module boundaries, explicit data ownership/SSOT, rigorous state transitions; key choices backed by *Alternatives Comparison + Evolution Triggers* | States conclusions without explaining why B was rejected; lacks trade-off reasoning for storage, concurrency, async boundaries, or middleware |
+| **3. Contract Precision & Logical Consistency** | 20 | Complete interface/event schemas, types, required flags, error codes (with retry guidance), realistic examples, storage indexes/constraints, and race-free flows | Long DB transactions wrapping slow external I/O; missing idempotency on timeouts; unrecoverable stuck states; cross-chapter contradictions |
+| **4. Non-Functional Design & Quantitative Math** | 20 | Explicit 6–12 month scale assumptions, throughput/resource/1–3 year storage math, SLO/SLA, threat analysis & compensating controls, rollout/rollback & incident runbooks | Zero quantitative estimates; hand-waved security gaps without compensating controls; no failure SOPs |
+| **5. Modeling & 4+1 View Completeness** | 20 | Covers relevant views (logical architecture, physical deployment & trust boundaries, state machines, core sequences, data relationships) with crisp, overlap-free diagrams | Missing deployment/network trust boundary view; diagrams contradict prose terminology or field names |
 
 ---
 
-## 二、90+ 规范技术方案标准目录模板（按系统形态裁剪）
+## 2. Adaptable 90+ Technical Specification Outline
 
-> 裁剪原则：标有“按需”的小节仅在系统存在对应需求时编写，**禁止为凑章节硬造无用表、配置中心或选主机制**。
+> **Tailoring Rule**: Sections marked *(as needed)* apply only when the system actually requires them. **Never fabricate SQL tables, config centers, leader election, or legacy migration appendices just to pad chapters.**
 
-### 文档元信息表
-包含：文档名称、基线版本、发布日期、文档状态、适用受众、配套参考文档（如有）、核心技术栈与依赖组件版本。
+### Document Metadata Table
+Document Name, Baseline Version, Date, Status, Target Audience, Reference Docs *(if any)*, Core Tech Stack & Component Versions.
 
-### 0. 执行摘要（Executive Summary）
-- 3–5 行加粗核心结论（系统定位、规模基线、架构哲学）。
-- 一张 5–8 行的核心决策速查表（定位、数据真相来源、核心链路、并发/一致性策略、关键边界、演进拐点）。
+### 0. Executive Summary
+- 3–5 bold bullet takeaways (system positioning, scale baseline, architectural philosophy).
+- 5–8 row quick-reference decision table (positioning, SSOT, core paths, concurrency/consistency, key boundaries, evolution triggers).
 
-### 1. 概述与范围边界
-- **1.1 业务背景**：痛点分条陈述，直击问题本质。
-- **1.2 目标与范围边界**：明确区分 `本期范围（In Scope）` 与 `不在本期范围（Out of Scope）`，防止需求蔓延。
-- **1.3 核心术语表**：统一业务实体、状态集合与外部组件口径。
+### 1. Overview & Scope Boundaries
+- **1.1 Background & Pain Points**: Concrete engineering problems to solve.
+- **1.2 Goals & Scope Boundaries**: Explicit `In Scope` vs `Out of Scope` table to block scope creep.
+- **1.3 Glossary**: Shared definitions for domain entities, states, and external components.
 
-### 2. 系统架构与核心设计决策（ADR）
-- **2.1 整体架构与分层职责**：图 1（整体架构图）+ 分层/模块职责表。
-- **2.2 物理部署拓扑与网络信任边界视图**：图 2（物理部署与信任分区图）+ 部署与扩缩容形态 + 最小权限授权 + 跨网段连通矩阵（存在定时任务选主或分布式发号时一并说明）。
-- **2.3 架构决策记录（ADR-01 ~ ADR-N）**：每条 ADR 按 `决策背景 → 备选方案对比表 → 最终选型与理由 → 演进拐点` 编写。
-- **2.4 配置与密钥管理**：关键配置项表（区分普通配置与敏感配置）、加载/热更新方式（环境变量 / ConfigMap / 独立配置中心）与失联降级策略（按需）。
+### 2. System Architecture & Architecture Decision Records (ADRs)
+- **2.1 Layered Architecture & Responsibilities**: Figure 1 (System Architecture) + component responsibility/boundary table.
+- **2.2 Physical Deployment & Network Trust Boundaries**: Figure 2 (Deployment & Trust Zones) + deployment/scaling model + least-privilege RBAC/permissions + cross-zone network connectivity matrix *(include leader election / ID generation if applicable)*.
+- **2.3 Architecture Decision Records (ADR-01 .. ADR-N)**: Each ADR follows *Context -> Alternatives Comparison Table -> Chosen Option & Rationale -> Evolution Trigger*.
+- **2.4 Configuration & Secret Management**: Key configuration inventory (separating non-sensitive config vs secrets), loading/hot-reload mechanism (env vars / ConfigMap / dedicated config center), and outage degradation behavior *(as needed)*.
 
-### 3. 接口 / 外部契约设计
-- **3.1 通用约定**：协议类型（HTTP/REST、JSON-RPC、gRPC、MQ 事件或 CLI）、编码、命名、时间/分页/大整数格式、鉴权边界。
-- **3.2 公共数据结构**：统一响应、分页对象或标准事件信封（Envelope）。
-- **3.3 接口 / 契约总览清单**：按实际业务模块或调用方角色分组（**不预设固定的 OpenAPI / Admin 分组，按需组织**），列出编号、名称、协议/路径、读/写与幂等性质。
-- **3.4 接口 / 契约详细定义**：逐项列出路径或主题、功能、涉及表/依赖、请求参数表、响应字段表、核心规则、典型请求/响应示例。
-- **3.5 错误码与调用方处理契约**：`code | 语义说明 | 可重试 | 推荐调用方动作`。
+### 3. External Interfaces & Contracts
+- **3.1 Protocol Conventions**: Protocol style (HTTP/REST, JSON-RPC, gRPC, MQ events, SDK, or CLI), encoding, naming, timestamp/pagination/64-bit ID rules, auth boundary.
+- **3.2 Common Data Structures**: Standard response envelope, pagination payload, or event envelope.
+- **3.3 Contract Inventory**: Grouped strictly by actual business modules or caller roles (**never hardcode an OpenAPI/Admin split unless real roles require it**), listing ID, name, protocol/path, read/write, sync/async, and idempotency.
+- **3.4 Detailed Contract Definitions**: Path/topic, purpose, touched storage/dependencies, request & response field tables, business rules, and realistic request/response examples.
+- **3.5 Error Codes & Caller Handling Contract**: `code | Meaning | Retryable | Recommended Caller Action`.
 
-### 4. 核心业务流程与并发控制
-- **4.1 有限状态机模型（存在状态流转时必写）**：状态流转图 + 终态/异常态判定与中间态自愈规则。
-- **4.2 ~ 4.N 核心主链路**：每条核心链路配时序图 + 编号步骤 + 同步/异步边界、超时重试与异常分支 + 关键配置/映射示例。
-- **外部状态同步与对账机制（按需，对接外部执行引擎或第三方状态源时必写）**：防旧状态覆盖新状态条件、对账宽限期、卡死自愈。
-- **并发控制与幂等矩阵**：覆盖并发写、重复提交、超时结果不确定、后台任务防重（按需）等核心场景。
+### 4. Core Workflows & Concurrency Control
+- **4.1 Finite State Machine *(required when stateful lifecycles exist)***: State diagram + terminal/failure determination + stuck intermediate-state self-healing rules.
+- **4.2 .. 4.N Core End-to-End Flows**: Sequence diagram + numbered steps + sync/async boundaries, timeout/retry/error branches + key config/mapping snippets.
+- **External State Sync & Reconciliation *(as needed when integrating external runtimes or third-party state sources)***: Monotonic/timestamp anti-regression guard, creation grace period, stuck-state recovery.
+- **Concurrency & Idempotency Matrix**: Covers concurrent writes, duplicate submissions, ambiguous timeouts, and background worker deduplication *(as needed)*.
 
-### 5. 数据存储与模型设计（按实际存储选型裁剪）
-- **关系型数据库场景**：
-  - **5.1 E-R 图与实体关系说明**（含基数与外键/逻辑关联约定）；
-  - **5.2 表清单**（标明可修改 / Append-Only 只增）；
-  - **5.3 建表与索引规范**（主键策略、时间/布尔/JSON 类型、软删或硬删、唯一索引与锁模型）；
-  - **5.4 核心表结构定义**（完整字段/类型/可空/默认值/Key/备注 + 索引与约束）；
-  - **5.5 核心枚举汇总**。
-- **NoSQL / 缓存 / 向量库 / 对象存储 / 无状态场景**：按实际替换为 Key/Document/Index Schema、TTL 与淘汰策略、对象路径规范或核心内存数据结构，**不强行拼凑 SQL 表**。
+### 5. Data Storage & Modeling *(Tailor to Actual Storage Stack)*
+- **Relational DB systems**:
+  - **5.1 E-R Diagram & Entity Relationships** (cardinality & FK/logical-FK conventions);
+  - **5.2 Table Inventory** (mutable vs append-only);
+  - **5.3 Schema & Indexing Standards** (primary keys, timestamp/boolean/JSON conventions, soft vs hard delete, unique indexes, locking);
+  - **5.4 Detailed Table Definitions** (column/type/nullable/default/key/notes + indexes & constraints);
+  - **5.5 Core Enums Summary**.
+- **NoSQL / Cache / Vector DB / Object Storage / Stateless systems**: Replace cleanly with key/document/index schemas, TTL & eviction policies, object path conventions, or core in-memory data structures. **Never invent artificial SQL tables.**
 
-### 6. 非功能设计、容量规划与运维手册
-- **6.1 规模假设、定量容量规划与演进拐点**：
-  - 6–12 月基线规模与峰值冗余表；
-  - 吞吐、计算/连接池预算、存储 1 年 / 3 年容量增长估算表；
-  - 架构演进触发拐点表（写清“达到何指标时演进为 X”）。
-- **6.2 服务等级目标（SLO / SLA）**：可用性、核心路径 P95/P99 延迟、数据一致性/新鲜度（按需）、RPO / RTO。
-- **6.3 安全架构、威胁分析与补偿控制**：`安全风险点 | 潜在威胁场景 | 当前阶段强制补偿控制 | 下阶段安全演进`。
-- **6.4 高可用与容错降级**：各外部依赖不可用时的影响面隔离与降级行为。
-- **6.5 可观测性**：日志/审计、核心业务与系统指标、分级告警规则（P1/P2）。
-- **6.6 上线发布、回滚与故障应急 Runbook**：上线前检查清单 + 滚动回滚策略 + 4–6 个典型故障 SOP 表。
+### 6. Non-Functional Design, Capacity Planning & Operations Runbook
+- **6.1 Scale Assumptions, Quantitative Capacity Math & Evolution Triggers**:
+  - 6–12 month baseline & peak-headroom table;
+  - Throughput, compute/connection-pool budget, and 1-year / 3-year storage projections;
+  - Evolution trigger table (*metric threshold -> next-stage architecture*).
+- **6.2 Service Level Objectives (SLO / SLA)**: Availability, P95/P99 latencies, data freshness/consistency *(as needed)*, RPO / RTO.
+- **6.3 Security Architecture, Threat Analysis & Compensating Controls**: `Risk Area | Threat Scenario | Mandatory Current Compensating Controls | Next-Phase Security Evolution`.
+- **6.4 High Availability & Fault Degradation Matrix**: Blast radius, degradation behavior, and self-recovery for every external dependency failure.
+- **6.5 Observability**: Structured logs/audits, core business & system metrics, tiered P1/P2 alerting rules.
+- **6.6 Release, Rollback & Incident Runbook**: Go-Live checklist + rollout/rollback strategy + 4–6 concrete failure SOPs.
 
-### 7. 验收标准、风险登记册与待决事项
-- **7.1 核心功能与异常注入验收矩阵**（含边界值与故障注入用例）。
-- **7.2 风险登记册**（风险、影响、应对措施）。
-- **7.3 待决事项收口与演进路线**（明确已闭环项与默认建议）。
+### 7. Verification Criteria, Risk Register & Open Items
+- **7.1 Functional & Fault-Injection Acceptance Matrix** (including boundary values and failure injection).
+- **7.2 Risk Register** (risk, probability/impact, mitigation).
+- **7.3 Decisions Closed, Remaining Open Items & Roadmap**.
 
-### 附录（按需保留）
-- **V1.0 从零新建项目**：可按需放全量建表 DDL、核心配置样例或协议 Schema，**无历史包袱时省略废弃编号与迁移附录**。
-- **V2.0+ 迭代重构项目**：**附录 A** 收口废弃接口说明与里程碑演进摘要；**附录 B** 收口历史版本增量升级/迁移脚本。
+### Appendices *(Include Only What Applies)*
+- **V1.0 Greenfield Systems**: Optional full DDL, config samples, or protocol schemas; **omit deprecated-ID and migration appendices when there is no prior version**.
+- **V2.0+ Refactor / Upgrade Baselines**: Appendix A for deprecated interface notes & milestone changelog; Appendix B for incremental upgrade/migration scripts.

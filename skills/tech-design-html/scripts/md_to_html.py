@@ -13,7 +13,7 @@ import sys
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="{html_lang}" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -511,20 +511,20 @@ figure.diagram-box figcaption {{
 <body>
 <header class="topbar">
   <div class="topbar-left">
-    <button class="menu-btn" id="menuBtn" aria-label="目录">☰ 目录</button>
+    <button class="menu-btn" id="menuBtn" aria-label="{ui_toc_btn}">☰ {ui_toc_btn}</button>
     <span class="brand-badge">{version_badge}</span>
     <span class="brand-title">{page_title}</span>
   </div>
   <div class="topbar-actions">
-    <button class="btn" id="themeBtn">🌗 切换主题</button>
-    <button class="btn" onclick="window.print()">🖨️ 打印 / 导出 PDF</button>
+    <button class="btn" id="themeBtn">🌗 {ui_theme_btn}</button>
+    <button class="btn" onclick="window.print()">🖨️ {ui_print_btn}</button>
   </div>
 </header>
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
     <div class="toc-search-wrap">
-      <input class="toc-search" id="tocSearch" type="search" placeholder="过滤章节目录...">
+      <input class="toc-search" id="tocSearch" type="search" placeholder="{ui_toc_placeholder}">
     </div>
     <nav class="toc-nav" id="tocNav"></nav>
   </aside>
@@ -545,13 +545,23 @@ figure.diagram-box figcaption {{
 
 <div class="lightbox" id="lightbox">
   <div class="lightbox-inner">
-    <button class="lightbox-close" id="lightboxClose">关闭 (ESC)</button>
+    <button class="lightbox-close" id="lightboxClose">{ui_close_btn}</button>
     <div id="lightboxStage"></div>
   </div>
 </div>
 
 <script>
 (function() {{
+  const UI = {{
+    copy: {js_copy},
+    copied: {js_copied},
+    copyFail: {js_copy_fail},
+    filterPlaceholder: {js_filter_placeholder},
+    totalPrefix: {js_total_prefix},
+    totalSuffix: {js_total_suffix},
+    matchPrefix: {js_match_prefix}
+  }};
+
   // 1. Theme persistence
   const root = document.documentElement;
   const saved = localStorage.getItem('tech-spec-theme');
@@ -606,13 +616,13 @@ figure.diagram-box figcaption {{
     wrap.appendChild(pre);
     const btn = document.createElement('button');
     btn.className = 'copy-btn';
-    btn.textContent = '复制';
+    btn.textContent = UI.copy;
     btn.addEventListener('click', async () => {{
       try {{
         await navigator.clipboard.writeText(pre.innerText);
-        btn.textContent = '已复制 ✓';
-        setTimeout(() => btn.textContent = '复制', 1500);
-      }} catch (_) {{ btn.textContent = '复制失败'; }}
+        btn.textContent = UI.copied;
+        setTimeout(() => btn.textContent = UI.copy, 1500);
+      }} catch (_) {{ btn.textContent = UI.copyFail; }}
     }});
     wrap.appendChild(btn);
   }});
@@ -631,10 +641,10 @@ figure.diagram-box figcaption {{
       const input = document.createElement('input');
       input.className = 'table-filter';
       input.type = 'search';
-      input.placeholder = '按字段名 / 关键词筛选本表...';
+      input.placeholder = UI.filterPlaceholder;
       const count = document.createElement('span');
       count.className = 'table-count';
-      count.textContent = '共 ' + rows.length + ' 条';
+      count.textContent = UI.totalPrefix + rows.length + UI.totalSuffix;
       input.addEventListener('input', () => {{
         const q = input.value.trim().toLowerCase();
         let shown = 0;
@@ -643,7 +653,7 @@ figure.diagram-box figcaption {{
           r.style.display = ok ? '' : 'none';
           if (ok) shown++;
         }});
-        count.textContent = q ? ('匹配 ' + shown + ' / ' + rows.length + ' 条') : ('共 ' + rows.length + ' 条');
+        count.textContent = q ? (UI.matchPrefix + shown + ' / ' + rows.length + UI.totalSuffix) : (UI.totalPrefix + rows.length + UI.totalSuffix);
       }});
       bar.appendChild(input);
       bar.appendChild(count);
@@ -695,7 +705,7 @@ def render_markdown_via_pandoc(md_text):
     return proc.stdout.decode("utf-8")
 
 
-def inline_diagrams(body_html, base_dir):
+def inline_diagrams(body_html, base_dir, zoom_hint="(Click to zoom)"):
     """Inline local SVG files directly as vector <svg>, or PNG/JPG as Base64 data URIs,
     wrapping every figure cleanly with click-to-zoom hint."""
 
@@ -750,7 +760,7 @@ def inline_diagrams(body_html, base_dir):
             graphic = f'<img src="{payload}" alt="{html.escape(alt)}" />'
         else:
             graphic = f'<img src="{html.escape(src)}" alt="{html.escape(alt)}" />'
-        cap_html = f'<figcaption>{cap}<span class="zoom-hint">（点击放大查看）</span></figcaption>' if cap else ""
+        cap_html = f'<figcaption>{cap}<span class="zoom-hint">{html.escape(zoom_hint)}</span></figcaption>' if cap else ""
         return f'<figure class="diagram-box">{graphic}{cap_html}</figure>'
 
     body_html = fig_re.sub(repl_fig, body_html)
@@ -774,14 +784,64 @@ def extract_front_metadata(md_text):
     return title, subtitle
 
 
+UI_STRINGS = {
+    "en": {
+        "html_lang": "en",
+        "toc_btn": "Contents",
+        "theme_btn": "Toggle Theme",
+        "print_btn": "Print / Export PDF",
+        "toc_placeholder": "Filter sections...",
+        "close_btn": "Close (ESC)",
+        "copy": "Copy",
+        "copied": "Copied ✓",
+        "copy_fail": "Copy failed",
+        "filter_placeholder": "Filter rows by field or keyword...",
+        "total_prefix": "",
+        "total_suffix": " rows",
+        "match_prefix": "Matched ",
+        "zoom_hint": " (click to zoom)",
+        "default_title": "Technical Design Specification",
+        "default_subtitle": "System Architecture, Contracts, Data Model & Operations Runbook",
+        "default_pills": ["Offline Single-File HTML", "Inline Vector SVGs", "Dark/Light & Print PDF"],
+    },
+    "zh": {
+        "html_lang": "zh-CN",
+        "toc_btn": "目录",
+        "theme_btn": "切换主题",
+        "print_btn": "打印 / 导出 PDF",
+        "toc_placeholder": "过滤章节目录...",
+        "close_btn": "关闭 (ESC)",
+        "copy": "复制",
+        "copied": "已复制 ✓",
+        "copy_fail": "复制失败",
+        "filter_placeholder": "按字段名 / 关键词筛选本表...",
+        "total_prefix": "共 ",
+        "total_suffix": " 条",
+        "match_prefix": "匹配 ",
+        "zoom_hint": "（点击放大查看）",
+        "default_title": "技术方案设计文档",
+        "default_subtitle": "系统架构、接口契约、数据模型与运维规范",
+        "default_pills": ["离线单文件 HTML", "内联高清矢量 SVG", "支持暗亮主题与 PDF 打印"],
+    },
+}
+
+
+def detect_lang(md_text, lang_arg):
+    if lang_arg in ("en", "zh"):
+        return lang_arg
+    cjk_count = len(re.findall(r"[\u4e00-\u9fff]", md_text))
+    return "zh" if cjk_count >= 20 else "en"
+
+
 def main():
     parser = argparse.ArgumentParser(description="Compile Markdown tech design spec into offline single-file HTML.")
     parser.add_argument("--input", required=True, help="Path to source Markdown file")
     parser.add_argument("--output", required=True, help="Path to destination HTML file")
     parser.add_argument("--title", default="", help="Override document title")
     parser.add_argument("--subtitle", default="", help="Override subtitle")
-    parser.add_argument("--version", default="V2.0 BASELINE", help="Version badge text")
+    parser.add_argument("--version", default="V1.0 BASELINE", help="Version badge text")
     parser.add_argument("--pills", default="", help="Comma-separated header badge pills")
+    parser.add_argument("--lang", choices=["auto", "en", "zh"], default="auto", help="UI chrome language (default: auto)")
     args = parser.parse_args()
 
     in_path = os.path.abspath(args.input)
@@ -791,9 +851,12 @@ def main():
     with open(in_path, "r", encoding="utf-8") as f:
         md_text = f.read()
 
+    lang = detect_lang(md_text, args.lang)
+    ui = UI_STRINGS[lang]
+
     auto_title, auto_sub = extract_front_metadata(md_text)
-    title = args.title or auto_title or "技术方案设计文档"
-    subtitle = args.subtitle or auto_sub or "系统架构、接口契约、数据模型与运维规范"
+    title = args.title or auto_title or ui["default_title"]
+    subtitle = args.subtitle or auto_sub or ui["default_subtitle"]
 
     # Strip the top "# Title" and immediate "**Subtitle**" line from body so hero isn't duplicated
     cleaned_lines = md_text.splitlines()
@@ -806,22 +869,32 @@ def main():
     body_md = "\n".join(cleaned_lines)
 
     body_html = render_markdown_via_pandoc(body_md)
-    body_html = inline_diagrams(body_html, base_dir)
+    body_html = inline_diagrams(body_html, base_dir, zoom_hint=ui["zoom_hint"])
 
-    pill_list = [p.strip() for p in args.pills.split(",") if p.strip()] if args.pills else [
-        "离线单文件 HTML",
-        "内联高清矢量 SVG",
-        "支持暗亮主题与 PDF 打印",
-    ]
+    pill_list = [p.strip() for p in args.pills.split(",") if p.strip()] if args.pills else ui["default_pills"]
     pills_html = "".join(f'<span class="pill">{html.escape(p)}</span>' for p in pill_list)
 
+    import json as _json
     final_html = HTML_TEMPLATE.format(
+        html_lang=ui["html_lang"],
         page_title=html.escape(title),
         version_badge=html.escape(args.version),
         hero_title=html.escape(title),
         hero_subtitle=html.escape(subtitle),
         hero_pills=pills_html,
         body_html=body_html,
+        ui_toc_btn=html.escape(ui["toc_btn"]),
+        ui_theme_btn=html.escape(ui["theme_btn"]),
+        ui_print_btn=html.escape(ui["print_btn"]),
+        ui_toc_placeholder=html.escape(ui["toc_placeholder"]),
+        ui_close_btn=html.escape(ui["close_btn"]),
+        js_copy=_json.dumps(ui["copy"], ensure_ascii=False),
+        js_copied=_json.dumps(ui["copied"], ensure_ascii=False),
+        js_copy_fail=_json.dumps(ui["copy_fail"], ensure_ascii=False),
+        js_filter_placeholder=_json.dumps(ui["filter_placeholder"], ensure_ascii=False),
+        js_total_prefix=_json.dumps(ui["total_prefix"], ensure_ascii=False),
+        js_total_suffix=_json.dumps(ui["total_suffix"], ensure_ascii=False),
+        js_match_prefix=_json.dumps(ui["match_prefix"], ensure_ascii=False),
     )
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -829,7 +902,7 @@ def main():
         f.write(final_html)
 
     svg_count = final_html.count("<svg")
-    print(f"Built single-file HTML: {out_path} ({len(final_html) // 1024} KB, {svg_count} inline SVGs)")
+    print(f"Built single-file HTML ({lang}): {out_path} ({len(final_html) // 1024} KB, {svg_count} inline SVGs)")
 
 
 if __name__ == "__main__":

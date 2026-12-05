@@ -1,38 +1,38 @@
-# 高清内联矢量 SVG 技术图表绘制规范
+# Vector SVG Technical Diagram Design Guidelines
 
-本规范用于指导 Python 脚本生成统一视觉语言、清晰无重叠、可直接内联至单文件 HTML 的 `.svg` 技术图表。
-
----
-
-## 1. 统一视觉设计系统（Palette & Typography）
-
-- **中英文字体栈**：
-  - 常规文本：`font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, -apple-system, sans-serif"`
-  - 代码 / 字段名：`font-family="JetBrains Mono, Menlo, Monaco, Consolas, monospace"`
-- **语义色板（浅底清晰，兼顾屏幕阅读与打印）**：
-  - 主标题 / 核心服务深海军蓝：`#1E3A5F`（边框/辅色 `#2B6CB0`，浅底 `#EBF4FF`，描边 `#90CDF4`）
-  - 接入层 / 外部调用方琥珀金：`#B7791F`（浅底 `#FFFBEB`，描边 `#F6E05E`）
-  - 数据持久层 / 配置存储青绿：`#0D7377`（浅底 `#E6FFFA`，描边 `#81E6D9`）
-  - 第三方依赖 / 计算执行层靛紫：`#553C9A`（浅底 `#FAF5FF`，描边 `#D6BCFA`）
-  - 成功态 / 异步任务 / 就绪森绿：`#276749`（浅底 `#F0FFF4`，描边 `#9AE6B4`）
-  - 异常态 / 终止 / 安全禁令砖红：`#9B2C2C`（浅底 `#FFF5F5`，描边 `#FEB2B2`）
-  - 正文深灰 `#2D3748`，次要说明 `#4A5568`，浅灰容器 `#F7FAFC`，分割线 `#CBD5E0`。
+Standards for generating palette-consistent, overlap-free `.svg` technical diagrams via Python scripts for lossless inline embedding into single-file HTML specifications.
 
 ---
 
-## 2. 画布尺寸与响应式规则
+## 1. Unified Design System (Palette & Typography)
 
-- **必须显式设置 `viewBox="0 0 W H"`**，推荐逻辑宽度 `960–1240`，高度按内容自然撑开，底部留白 ≥ 24px。
-- 内联进 HTML 时外层容器自动施加 `svg { max-width: 100%; height: auto; }`，严禁固定不可缩放像素溢出容器。
-- 每个 SVG 根节点统一使用浅白底 `<rect width="W" height="H" fill="#FFFFFF" rx="8"/>` 保证在暗色主题下图表依然清晰可读。
+- **Cross-Platform Font Stacks (CJK + Latin safe)**:
+  - Prose / Labels: `font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"`
+  - Code / Identifiers: `font-family="JetBrains Mono, Menlo, Monaco, Consolas, monospace"`
+- **Semantic Color Palette (crisp on light backgrounds & print)**:
+  - Primary Title / Core Service (Deep Navy): `#1E3A5F` (accent `#2B6CB0`, tint `#EBF4FF`, border `#90CDF4`)
+  - Ingress / External Callers (Amber): `#B7791F` (tint `#FFFBEB`, border `#F6E05E`)
+  - Data Persistence / Config Store (Teal): `#0D7377` (tint `#E6FFFA`, border `#81E6D9`)
+  - Third-Party Dependencies / Compute Runtime (Indigo): `#553C9A` (tint `#FAF5FF`, border `#D6BCFA`)
+  - Success / Async Jobs / Ready State (Forest Green): `#276749` (tint `#F0FFF4`, border `#9AE6B4`)
+  - Error / Termination / Security Deny (Brick Red): `#9B2C2C` (tint `#FFF5F5`, border `#FEB2B2`)
+  - Body Text `#2D3748`, Muted Caption `#4A5568`, Neutral Surface `#F7FAFC`, Divider `#CBD5E0`.
 
 ---
 
-## 3. 必防的 6 类排版与遮挡坑
+## 2. Canvas Sizing & Responsiveness
 
-1. **汉字宽度估算**：中文字宽约等于 `font_size * 1.05`，英文/数字约 `font_size * 0.6`。卡片宽度必须 ≥ `最长单行估算宽 + 28px`。
-2. **E-R 表字段名与类型列防重叠**：左侧 `PK/UK/FK` 徽标区 + 字段名与右侧类型之间至少保留 `20px` 安全间距；长字段表宽度不小于 `230px`。
-3. **箭头文字加白底遮罩**：跨越虚线或生命线的箭线上标注文字时，在文字下方垫一层无边框 `<rect fill="#FFFFFF"/>`，杜绝线条穿字。
-4. **分区标题留安全高度**：`group_box` 顶部标题行占 `32px`，内部子卡片 `y` 坐标至少从 `group_y + 34` 起排，避免连线穿过分组标题文字。
-5. **箭头精确停在边框外沿**：`marker` 使用 `refX="9"`，线终点提前收缩 `2px` 避免箭头扎进卡片文字。
-6. **视觉自检**：对节点超过 8 个的复杂图（整体架构、部署拓扑、ER 图），如环境有 `rsvg-convert`，先转临时 PNG 并用 `read_file` 肉眼抽检确认无重叠、无裁切后再内联入 HTML。
+- **Always set explicit `viewBox="0 0 W H"`**: recommended logical width `960–1240`, height sized organically with `>= 24px` bottom margin.
+- The HTML wrapper applies `svg { max-width: 100%; height: auto; }`—never rely on overflowing fixed pixel layouts.
+- Place a white rounded backdrop `<rect width="W" height="H" fill="#FFFFFF" rx="8"/>` at the root of every SVG so diagrams stay high-contrast even when the reader switches the HTML page to dark mode.
+
+---
+
+## 3. Six Layout & Anti-Overlap Guardrails
+
+1. **Glyph Width Estimation**: Estimate CJK characters as `font_size * 1.05` and ASCII characters as `font_size * 0.6`. Ensure every card width is `>= max_line_width + 28px`.
+2. **E-R Column Clearance**: Maintain at least `20px` clear horizontal gutter between left badge+field names (`PK`/`UK`/`FK`) and right-aligned data types; keep wide E-R cards `>= 230px`.
+3. **White Mask Behind Arrow Labels**: Whenever an arrow label crosses dashed lifelines or connectors, place a borderless `<rect fill="#FFFFFF"/>` directly behind the text so lines never strike through letters.
+4. **Group Header Safe Offset**: Reserve at least `32px` at the top of any group container for its title; place child cards starting at `group_y + 34` so connectors never collide with section headers.
+5. **Clean Arrowhead Landing**: Use `refX="9"` on arrow markers and stop line endpoints `2px` outside target card borders so arrowheads never poke into inner text.
+6. **Mandatory Visual QA**: For complex diagrams (> 8 nodes: system architecture, deployment topology, E-R), render to temporary PNGs via `rsvg-convert` (if installed) and visually inspect with `read_file` to confirm zero overlaps or clipping before final HTML compilation.
