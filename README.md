@@ -1,4 +1,4 @@
-# zonemeen/skills
+# zm-skills
 
 四个手动调用的 agent skills，覆盖 Codex 任务委派、代码审查、双模型方案评审和技术设计文档生成。
 
@@ -15,18 +15,18 @@
 
 ```text
 /plugin marketplace add zonemeen/skills
-/plugin install zonemeen-skills@zonemeen-skills
+/plugin install zm-skills@zm-skills
 ```
 
-安装后运行 `/reload-plugins` 或重开会话。例如，输入 `/zonemeen-skills:codex-review` 审查当前改动，或输入 `/zonemeen-skills:tech-design-html` 起草技术方案。
+安装后运行 `/reload-plugins` 或重开会话。例如，输入 `/zm-skills:codex-review` 审查当前改动，或输入 `/zm-skills:tech-design-html` 起草技术方案。
 
 获取上游更新：
 
 ```text
-/plugin marketplace update zonemeen-skills
+/plugin marketplace update zm-skills
 ```
 
-需要单独更新已安装的插件时，可在终端运行 `claude plugin update zonemeen-skills@zonemeen-skills`。本仓库按 Git 提交分发更新。
+需要单独更新已安装的插件时，可在终端运行 `claude plugin update zm-skills@zm-skills`。本仓库按 Git 提交分发更新。
 
 ## 通过 skills CLI 安装
 
@@ -44,7 +44,7 @@ npx skills add zonemeen/skills
 
 ```sh
 claude plugin marketplace add .
-claude plugin install zonemeen-skills@zonemeen-skills
+claude plugin install zm-skills@zm-skills
 ```
 
 也可以在目标项目中运行 `pnpm dlx skills add "/本仓库的绝对路径" --list` 检查发现结果。
