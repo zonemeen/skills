@@ -9,6 +9,8 @@
 | [dual-plan](skills/dual-plan/SKILL.md) | 让宿主 agent 和 Codex 各自独立拟定方案，再交叉评审并合成实施计划 | 已登录的 Codex CLI |
 | [tech-design-html](skills/tech-design-html/SKILL.md) | 从零撰写或改进技术方案，生成内嵌 SVG 的离线单文件 HTML | Python 3、Pandoc，可选 rsvg-convert |
 
+使用 `codex-exec`、`codex-review` 或 `dual-plan` 时，可以选择 **Claude Code** 或 **Antigravity** 作为宿主 agent。两种宿主都通过本机已登录的 Codex CLI 调用 Codex。
+
 ## 在 Claude Code 安装
 
 在 Claude Code 会话里逐行运行：
