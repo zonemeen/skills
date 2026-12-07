@@ -36,23 +36,24 @@ Use the host agent's native question, web search, web fetch, subagent, and MCP t
 
 Select the lightest tier that fits the request (upgrade only if the user asks or major ambiguity surfaces):
 
-| Tier                       | When to Use                                                                   | Scope Gate                                                     | Retrieval Strategy                                                                | Deliverable                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **`quick`**                | 1–2 known candidates, narrow feasibility or version/pitfall check             | Skip charter pause unless constraints are ambiguous            | Direct `probe_repo.py` + official docs/issues lookup                              | Concise report (`research.md` or inline) + `lint_research.py`                                                    |
-| **`standard`** _(default)_ | 2–5 candidates, library/framework/architecture selection                      | 1–2 clarifying questions (only if needed) + one-screen Charter | Parallel candidate & pitfall investigation across T1/T2 sources                   | Full `research.md` following [report-template.md](./references/report-template.md) + `lint_research.py --strict` |
-| **`deep`**                 | High-stakes architectural bet, unclear candidate landscape, or > 4 candidates | Full constraint alignment + Charter sign-off                   | Broad landscape scan -> parallel deep-dive subagents -> adversarial pitfall audit | Full `research.md` + optional minimal PoC/Spike verification + `lint_research.py --strict`                       |
+| Tier                       | When to Use                                                                   | Scope Gate                                                                      | Retrieval Strategy                                                                | Deliverable                                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **`quick`**                | 1–2 known candidates, narrow feasibility or version/pitfall check             | Skip charter pause unless constraints are ambiguous                             | Direct `probe_repo.py` + official docs/issues lookup                              | Concise report (`research.md` or inline) + `lint_research.py`                                                    |
+| **`standard`** _(default)_ | 2–5 candidates, library/framework/architecture selection                      | One-screen restatement & Charter sign-off (+ 1–2 questions only if needed)      | Parallel candidate & pitfall investigation across T1/T2 sources                   | Full `research.md` following [report-template.md](./references/report-template.md) + `lint_research.py --strict` |
+| **`deep`**                 | High-stakes architectural bet, unclear candidate landscape, or > 4 candidates | Full constraint alignment + restatement & Charter sign-off                      | Broad landscape scan -> parallel deep-dive subagents -> adversarial pitfall audit | Full `research.md` + optional minimal PoC/Spike verification + `lint_research.py --strict`                       |
 
 ---
 
-## Stage 1: Context Inspection & Research Charter
+## Stage 1: Context Inspection, Alignment & Research Charter
 
-1. **Inspect local context first (silent)**: If an active workspace exists, read manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `Dockerfile`, lockfiles) to observe the real language, runtime versions, existing dependencies, and deployment style. Never ask the user for facts observable in the repo.
-2. **Clarify only unresolved decision constraints**: For `standard` or `deep` mode, if key constraints that could flip the recommendation are missing (target runtime/language, license restriction, self-hosted vs managed/budget, scale/latency ceiling, or must-have feature), ask **one question at a time** (at most 2–3 questions, recommended option first).
-3. **Freeze the Research Charter** (required for `deep`; brief one-screen summary before execution for `standard` when scope was clarified):
-   - **Decision Question** & **Depth Tier**
-   - **Hard Constraints** (must-haves / dealbreakers)
-   - **Candidate Set** (initial list + note if landscape discovery may add 1–2 dark horses)
-   - **Evaluation Axes** (4–6 weighted criteria tied to the constraints)
+1. **Inspect local context first (silent)**: If an active workspace exists, read manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `Dockerfile`, lockfiles) and directly referenced files to observe the real language, runtime versions, existing dependencies, and deployment style. Never ask the user for facts observable in the repo.
+2. **Clarify only unresolved decision constraints**: For `standard` or `deep` mode, if crisp discrete constraints that could flip the recommendation are missing (target runtime/language, license restriction, self-hosted vs managed/budget, scale/latency ceiling, or must-have feature), ask **one question at a time** (at most 2–3 questions, recommended option first).
+3. **Restate in your own words & freeze the Research Charter (default gate for `standard` and `deep`)**: Before launching retrieval or subagents, present a concise one-screen Charter in plain language—never parrot the prompt verbatim and never pre-judge candidates before checking primary sources:
+   - **Decision Problem & Success Criteria** (what real choice is being made, plus **Depth Tier**)
+   - **Boundaries, Dealbreakers & Non-Goals** (hard constraints and what is explicitly out of scope)
+   - **Exposed Assumptions** (1–3 implicit premises that would flip the pick if wrong)
+   - **Candidate Set & Evaluation Axes** (initial candidates + whether landscape discovery may add dark horses; 4–6 weighted criteria tied to constraints)
+   Wait for a quick confirmation or correction in chat before entering Stage 2. Skip pausing **only** for `quick` mode (unless constraints are ambiguous), when the user explicitly asks to proceed without confirmation, or in a non-interactive single-turn run; when skipped, record the restated decision problem and assumptions in the `research.md` metadata header.
 
 ---
 

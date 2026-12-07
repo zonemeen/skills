@@ -18,13 +18,18 @@ When running in Claude Code, Claude takes the planning and review role labeled �
 
 ---
 
-## Stage 0: Clarify & Freeze a Neutral Brief
+## Stage 0: Align in Your Own Words & Freeze a Neutral Brief
 
-1. **Clarify only true blockers**: If core requirements, constraints, or success criteria are genuinely ambiguous, ask 1–3 concise questions (use `ask_question` for crisp multiple-choice trade-offs) before starting. Skip this if the user's request is already clear.
-2. **Create a clean temp workspace** outside the Git repo (never pollute working tree):
+1. **Lightweight factual scan (silent)**: Read only directly referenced files, entry points, or manifests needed to ground the problem in real repository facts. Stay strictly solution-agnostic—do **not** design or investigate a full architecture yet.
+2. **Restate in your own words & wait for sign-off (default gate)**: Before writing `brief.md` or launching Stage 1, present a concise one-screen alignment check (in the user's language) with three parts:
+   - **Goal & Success Criteria**: Restate what problem is being solved and what "done" looks like in plain language—never parrot the prompt verbatim and never propose an architecture or solution.
+   - **Boundaries & Non-Goals**: State what must stay untouched, remain compatible, or stay out of scope.
+   - **Exposed Assumptions**: Surface 1–3 implicit assumptions that would change the plan if wrong.
+   Wait for a quick confirmation or correction in chat (use `ask_question` only for crisp discrete trade-offs). Skip pausing **only** if the user explicitly asks to proceed without confirmation or the run is non-interactive/single-turn; in that case, record the restated understanding and assumptions directly at the top of `brief.md`.
+3. **Create a clean temp workspace** outside the Git repo (never pollute working tree):
    - Pick a short lowercase kebab-case `<slug>` (e.g., `auth-token-refresh`) and store all intermediate files in `/tmp/dual-plan/<slug>/`.
-3. **Write `/tmp/dual-plan/<slug>/brief.md`** containing ONLY neutral, solution-agnostic context:
-   - **Goal & User Requirements**
+4. **Write `/tmp/dual-plan/<slug>/brief.md`** from the confirmed alignment, containing ONLY neutral, solution-agnostic context:
+   - **Goal, Success Criteria & Working Assumptions**
    - **Hard Constraints & Non-goals**
    - **Workspace Root Path**
    - **Mandatory 5-Section Plan Schema** (both models must follow this exact structure so plans are directly comparable):
@@ -33,7 +38,7 @@ When running in Claude Code, Claude takes the planning and review role labeled �
      3. `## 3. Key Trade-offs & Rejected Alternatives`
      4. `## 4. Failure Modes, Edge Cases & Risks` (concurrency, security, migration, rollback)
      5. `## 5. Step-by-Step Implementation & Verification Plan`
-   - **Anti-Anchoring Rule**: Do **NOT** include Antigravity's own proposed design or hints in `brief.md`.
+   - **Anti-Anchoring Rule**: Do **NOT** include Antigravity's own proposed design or hints in the alignment check or `brief.md`.
 
 ---
 
