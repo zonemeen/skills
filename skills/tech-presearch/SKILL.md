@@ -53,7 +53,7 @@ Select the lightest tier that fits the request (upgrade only if the user asks or
    - **Boundaries, Dealbreakers & Non-Goals** (hard constraints and what is explicitly out of scope)
    - **Exposed Assumptions** (1–3 implicit premises that would flip the pick if wrong)
    - **Candidate Set & Evaluation Axes** (initial candidates + whether landscape discovery may add dark horses; 4–6 weighted criteria tied to constraints)
-   Wait for a quick confirmation or correction in chat before entering Stage 2. Skip pausing **only** for `quick` mode (unless constraints are ambiguous), when the user explicitly asks to proceed without confirmation, or in a non-interactive single-turn run; when skipped, record the restated decision problem and assumptions in the `research.md` metadata header.
+   Wait for a quick confirmation or correction in chat before entering Stage 2. Skip pausing **only** for `quick` mode (unless constraints are ambiguous) or when the user explicitly asks to proceed without confirmation; when skipped, record the restated decision problem and assumptions in the `research.md` metadata header.
 
 ---
 
