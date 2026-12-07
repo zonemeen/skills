@@ -10,6 +10,8 @@ Markdown technical design specification (`spec.md`):
   4. Non-sargable SQL range predicates (e.g., NOW() + INTERVAL * column)
   5. Data retention/TTL commitments <-> explicit cleanup worker / ILM ownership
   6. Document hygiene (unclosed code fences, leftover TODO/TBD, optional diagram links)
+  7. Human-first readability & scannability (overlong prose blocks, overlong table cells,
+     and defensive exclamation tone)
 """
 
 from __future__ import annotations
@@ -722,6 +724,100 @@ def check_hygiene(sections: list[Section], spec_path: Path, check_diagrams: bool
     return findings
 
 
+def clean_for_readability(text: str) -> str:
+    """Normalize prose/cell text for fair human-reading length measurement."""
+    # Replace markdown links [label](url) with label only
+    s = re.sub(r"!?\[([^\]]*)\]\([^)]+\)", r"\1", text)
+    # Remove HTML line breaks / formatting tags
+    s = re.sub(r"</?br\s*/?>", " ", s, flags=re.I)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+    s = re.sub(r"`([^`]+)`", r"\1", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def is_cjk_heavy(text: str) -> bool:
+    return len(re.findall(r"[\u4e00-\u9fff]", text)) >= 15
+
+
+def check_readability(sections: list[Section], md_tables: list[MdTable]) -> list[Finding]:
+    """Check progressive-disclosure readability: overlong prose, overlong cells, defensive tone."""
+    findings: list[Finding] = []
+    # 1. Overlong prose paragraphs / bullets & defensive exclamation marks
+    for sec in sections:
+        for ln, raw_line in sec.body_lines:
+            stripped = raw_line.strip()
+            if (
+                not stripped
+                or stripped.startswith("|")
+                or stripped.startswith("![")
+                or stripped.startswith("---")
+                or re.match(r"^\|?\s*:?-{2,}:?", stripped)
+            ):
+                continue
+
+            cleaned = clean_for_readability(stripped)
+            limit = 260 if is_cjk_heavy(cleaned) else 520
+            if len(cleaned) > limit:
+                findings.append(
+                    Finding(
+                        severity="WARN",
+                        rule="overlong_prose_block",
+                        location=f"L{ln} ({sec.title})",
+                        message=(
+                            f"Single prose/bullet block is {len(cleaned)} chars (recommended <= {limit}); "
+                            "split happy path from edge-case mechanics or break into short sub-bullets."
+                        ),
+                    )
+                )
+
+            # Check for defensive exclamation marks outside inline code and images
+            no_code = re.sub(r"`[^`]*`", "", stripped)
+            no_img = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", no_code)
+            no_ops = re.sub(r"!=|!\s*important", "", no_img, flags=re.I)
+            if "！" in no_ops or re.search(r"!(?=\s|$|[)\"'\u3000-\u303f\uff00-\uffef])", no_ops):
+                findings.append(
+                    Finding(
+                        severity="WARN",
+                        rule="defensive_exclamation",
+                        location=f"L{ln} ({sec.title})",
+                        message="Found exclamation mark (`!`/`！`) in technical prose; rewrite in calm, matter-of-fact engineering tone.",
+                    )
+                )
+
+    # 2. Overlong Markdown table cells & defensive exclamation marks inside cells
+    for tbl in md_tables:
+        for r_ln, cells in tbl.rows:
+            for c_idx, raw_cell in enumerate(cells):
+                cleaned = clean_for_readability(raw_cell)
+                limit = 180 if is_cjk_heavy(cleaned) else 320
+                col_hdr = tbl.headers[c_idx] if c_idx < len(tbl.headers) else f"col#{c_idx + 1}"
+                if len(cleaned) > limit:
+                    findings.append(
+                        Finding(
+                            severity="WARN",
+                            rule="overlong_table_cell",
+                            location=f"L{r_ln} ({tbl.section_title} -> {col_hdr})",
+                            message=(
+                                f"Table cell is {len(cleaned)} chars (recommended <= {limit}); "
+                                "summarize the decision in the table and move multi-step details to a sub-section."
+                            ),
+                        )
+                    )
+                no_code = re.sub(r"`[^`]*`", "", raw_cell)
+                no_ops = re.sub(r"!=|!\s*important", "", no_code, flags=re.I)
+                if "！" in no_ops or re.search(r"!(?=\s|$|[)\"'\u3000-\u303f\uff00-\uffef])", no_ops):
+                    findings.append(
+                        Finding(
+                            severity="WARN",
+                            rule="defensive_exclamation",
+                            location=f"L{r_ln} ({tbl.section_title} -> {col_hdr})",
+                            message="Found exclamation mark (`!`/`！`) in table cell; rewrite in calm engineering tone.",
+                        )
+                    )
+
+    return findings
+
+
 def lint_spec(spec_path: Path, check_diagrams: bool = False) -> list[Finding]:
     text = spec_path.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -735,6 +831,7 @@ def lint_spec(spec_path: Path, check_diagrams: bool = False) -> list[Finding]:
     findings.extend(check_sql_sargability(code_blocks))
     findings.extend(check_retention_ownership(md_tables, sections))
     findings.extend(check_hygiene(sections, spec_path, check_diagrams=check_diagrams))
+    findings.extend(check_readability(sections, md_tables))
     return findings
 
 

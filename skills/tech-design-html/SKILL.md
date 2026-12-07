@@ -52,6 +52,7 @@ Follow the adaptable outline and **Four Universal Formal Proof Gates** in [spec-
    - **Quantitative Capacity Planning, Micro-Execution Physics & SLO/SLA**: Throughput/QPS, compute/runtime-model/connection-pool budgets, 1-year and 3-year storage projections, P95/P99 latency targets, availability, and RPO/RTO.
    - **Security Mechanism Proof + Release/Rollback & Incident Runbook**: Every security control must satisfy the Three-Part Proof (state carrier, secret visibility & hop boundary, failure-path amplification bound); include backward-compatible migration/rollback plans and concrete failure SOPs.
 4. **Zero-Shortcut Engineering Contracts & Formal Proof Gates**: Fully specify all external interfaces/events/CLIs (fields, types, required flags, retryable error codes, realistic examples), actual data storage models, and—whenever stateful or distributed—prove: (a) full `Non-Terminal State × Mutating Operation` coverage, (b) `Retryable Error × Idempotency State` closure, (c) Three-Part Security Proof, and (d) Micro-Execution Physics & Cross-System Drift alignment.
+5. **Human-First Progressive Disclosure (Section 1.6 of `spec-rubric-and-outline.md`)**: Present each core workflow as **(a) Happy Path (3–5 short plain-language steps, ≤ 2 sentences each, zero inline SQL/edge-case clutter)** first, followed by **(b) Failure, Concurrency & Recovery Mechanics** in a separate sub-section. Open every complex coordination primitive with a 1-sentence plain-language mental model before listing fields or SQL; keep paragraphs and table cells scannable.
 
 **Deterministic Pre-Red-Team Lint Gate (Mandatory — run before Stage 2.5 / Stage 3)**:
 Run the bundled static validator [lint_spec.py](./scripts/lint_spec.py) to mechanically catch schema-vs-DDL drift, undeclared enums/error codes, non-sargable SQL range predicates, unowned retention commitments, and fence/placeholder bugs:
@@ -95,7 +96,12 @@ Runs strictly **after** Stage 2 (`spec.md` + `lint_spec.py` pass) and **before**
      --constraints-text "<same frozen constraints>" \
      --timeout 240
    ```
-   Apply any valid `in_scope_fix` from Round 2, re-run `lint_spec.py <spec.md> --strict`, and proceed to Stage 3 (never loop past 2 rounds).
+   Apply any valid `in_scope_fix` from Round 2, then run Step 5 before entering Stage 3 (never loop past 2 red-team rounds).
+5. **Post-Red-Team De-Jargon & Readability Pass (Mandatory before Stage 3)**:
+   Red-team patches frequently leave behind stacked parentheticals, defensive exclamation marks, bloated table cells, and happy paths buried under 1% failure clauses. Before diagramming:
+   - Run `python3 "<skill-directory>/scripts/lint_spec.py" <absolute-path-to-spec.md> --strict` and review all readability warnings (`overlong_prose_block`, `overlong_table_cell`, `defensive_exclamation`).
+   - Refactor patched sections cleanly **without weakening any proven invariant or contract**: restore Happy-Path / Edge-Case separation, lead complex mechanisms with a 1-sentence plain-language mental model, replace defensive slogans/exclamation marks with calm engineering prose, and move multi-step prose out of table cells into sub-sections.
+   - Re-run `lint_spec.py <spec.md> --strict` to confirm `ERROR: 0` and clean readability warnings before moving to Stage 3.
 
 ---
 
