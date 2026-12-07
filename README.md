@@ -1,6 +1,6 @@
 # zm-skills
 
-五个 agent skills，覆盖 Codex 任务委派、代码审查、双模型方案评审、技术设计文档生成和 skill 评测。
+六个 agent skills，覆盖 Codex 任务委派、代码审查、双模型方案评审、技术设计文档生成、一手信源技术预研和 skill 评测。
 
 | Skill | 适用场景 | 运行依赖 |
 | --- | --- | --- |
@@ -8,6 +8,7 @@
 | [codex-review](skills/codex-review/SKILL.md) | 审查工作区改动、分支差异、指定提交或设计草稿 | 已登录的 Codex CLI，审查 Git 差异时需要 Git 仓库 |
 | [dual-plan](skills/dual-plan/SKILL.md) | 让宿主 agent 和 Codex 各自独立拟定方案，再交叉评审并合成实施计划 | 已登录的 Codex CLI |
 | [tech-design-html](skills/tech-design-html/SKILL.md) | 从零撰写或改进技术方案，生成内嵌 SVG 的离线单文件 HTML（非 Codex 宿主下支持可选 Codex 只读红队审校） | Python 3、Pandoc，可选 rsvg-convert、可选已登录的 Codex CLI |
+| [tech-presearch](skills/tech-presearch/SKILL.md) | 一手信源核验驱动的技术预研与方案选型，含日期/版本锚定、主张账本、反面踩坑审计与确定性防幻觉校验 | Python 3（仅标准库），可选 `gh` CLI、Context7 / DeepWiki / Grep MCP |
 | [eval-skill](skills/eval-skill/SKILL.md) | 用真实任务和可核验的产物评测或对比 skill，再依据失败案例改写、精简和复测 | 任务所需的执行环境；做跨模型评审时需要相应评委 |
 
 使用 `codex-exec`、`codex-review` 或 `dual-plan` 时，可以选择 **Claude Code** 或 **Antigravity** 等作为宿主 agent。宿主通过本机已登录的 Codex CLI 调用 Codex。
@@ -96,6 +97,14 @@ skills/
     scripts/
       md_to_html.py
       codex_redteam.py
+  tech-presearch/
+    SKILL.md
+    references/
+      source-routing-and-rubric.md
+      report-template.md
+    scripts/
+      probe_repo.py
+      lint_research.py
 ```
 
 [marketplace.json](.claude-plugin/marketplace.json) 定义 marketplace 名称和插件条目。`source: "./"` 让 Claude Code 从仓库根目录加载整个插件。skills CLI 可以直接从各目录的 `SKILL.md` 读取名称和说明。
