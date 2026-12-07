@@ -12,6 +12,7 @@ Zero third-party dependencies (Python 3 standard library only).
 """
 
 import argparse
+import difflib
 import json
 import os
 import re
@@ -98,16 +99,36 @@ def slugify(text: str) -> str:
     return (cleaned[:32] or "spec")
 
 
+def build_unified_diff(baseline_text: str, current_text: str, baseline_name: str, current_name: str, max_chars: int = 40000) -> str:
+    diff_lines = list(
+        difflib.unified_diff(
+            baseline_text.splitlines(keepends=True),
+            current_text.splitlines(keepends=True),
+            fromfile=f"a/{baseline_name}",
+            tofile=f"b/{current_name}",
+            n=3,
+        )
+    )
+    diff_text = "".join(diff_lines)
+    if len(diff_text) > max_chars:
+        diff_text = diff_text[:max_chars] + "\n... [diff truncated at max_chars; inspect full spec below] ...\n"
+    return diff_text
+
+
 def build_prompt_payload(
     prompt_template: str,
     spec_path: Path,
     spec_text: str,
     constraints_text: str = "",
     workspace_dir: Path | None = None,
+    mode: str = "full",
+    diff_text: str = "",
+    prior_report_text: str = "",
 ) -> str:
     parts = [prompt_template.strip(), ""]
 
     parts.append("## Runtime Context")
+    parts.append(f"- Audit mode: `{mode}`")
     parts.append(f"- Specification file path: `{spec_path}`")
     if workspace_dir:
         parts.append(
@@ -120,12 +141,36 @@ def build_prompt_payload(
         )
     parts.append("")
 
+    if mode == "diff":
+        parts.append("## Active Directive: Round-2 Patch Regression Audit (`diff` mode)")
+        parts.append(
+            "You are verifying a patched specification after Round-1 fixes were applied. "
+            "Focus strictly on whether the edits introduced **new secondary defects, race conditions, "
+            "security/visibility leaks, event-loop/pool bottlenecks, or cross-chapter contradictions** "
+            "(max 5 findings). If all Round-1 fixes are clean and no new P0/P1 issues exist, output `NO_BLOCKING_DEFECTS`."
+        )
+        parts.append("")
+
     if constraints_text.strip():
         parts.append("## Frozen Constraints & Scope Baseline (Binding)")
         parts.append(constraints_text.strip())
         parts.append("")
 
-    parts.append("## Specification to Audit (`spec.md`)")
+    if prior_report_text.strip():
+        parts.append("## Prior Round-1 Audit Report (Context Only — Do Not Repeat Closed Items)")
+        parts.append("<<<PRIOR_REPORT_BEGIN>>>")
+        parts.append(prior_report_text.strip())
+        parts.append("<<<PRIOR_REPORT_END>>>")
+        parts.append("")
+
+    if diff_text.strip():
+        parts.append("## Patch Unified Diff (Pre-Fix -> Current `spec.md`)")
+        parts.append("<<<SPEC_DIFF_BEGIN>>>")
+        parts.append(diff_text.rstrip())
+        parts.append("<<<SPEC_DIFF_END>>>")
+        parts.append("")
+
+    parts.append("## Current Specification (`spec.md`)")
     parts.append("<<<SPEC_MD_BEGIN>>>")
     parts.append(spec_text.rstrip())
     parts.append("<<<SPEC_MD_END>>>")
@@ -186,6 +231,24 @@ def main() -> int:
     )
     parser.add_argument("--check", action="store_true", help="Run fast local preflight check and exit.")
     parser.add_argument("--spec", help="Absolute path to spec.md to audit.")
+    parser.add_argument(
+        "--mode",
+        choices=("full", "diff"),
+        default="full",
+        help="Audit mode: 'full' for Round-1 initial audit (default), 'diff' for Round-2 patch regression audit.",
+    )
+    parser.add_argument(
+        "--baseline-spec",
+        help="Path to pre-patch spec.md (used with --mode diff to compute a unified diff automatically).",
+    )
+    parser.add_argument(
+        "--diff-file",
+        help="Optional path to a pre-computed unified diff file (alternative to --baseline-spec).",
+    )
+    parser.add_argument(
+        "--prior-report",
+        help="Optional path to Round-1 red-team report Markdown (context for Round-2 diff regression audit).",
+    )
     parser.add_argument("--output", help="Path to write Codex red-team report Markdown.")
     parser.add_argument("--constraints", help="Optional path to a file with frozen blueprint/constraints.")
     parser.add_argument("--constraints-text", default="", help="Optional inline frozen constraints summary.")
@@ -241,10 +304,41 @@ def main() -> int:
         if cand.is_dir():
             workspace_dir = cand
 
+    diff_text = ""
+    if args.diff_file:
+        dpath = Path(args.diff_file).expanduser().resolve()
+        if dpath.is_file():
+            diff_text = dpath.read_text(encoding="utf-8", errors="replace")
+    elif args.baseline_spec:
+        bpath = Path(args.baseline_spec).expanduser().resolve()
+        if bpath.is_file():
+            baseline_text = bpath.read_text(encoding="utf-8", errors="replace")
+            diff_text = build_unified_diff(baseline_text, spec_text, bpath.name, spec_path.name)
+
+    prior_report_text = ""
+    if args.prior_report:
+        ppath = Path(args.prior_report).expanduser().resolve()
+        if ppath.is_file():
+            prior_report_text = ppath.read_text(encoding="utf-8", errors="replace")
+
+    if args.mode == "diff" and not diff_text.strip() and not prior_report_text.strip():
+        res = {
+            "status": "skip_empty_diff",
+            "mode": "diff",
+            "reason": "No diff or prior report provided (or baseline spec is identical to current spec); skipping Round-2 audit.",
+        }
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
     cwd = workspace_dir if workspace_dir else spec_path.parent
     slug = slugify(args.slug or spec_path.parent.name or spec_path.stem)
-    out_path = Path(args.output).expanduser().resolve() if args.output else Path(f"/tmp/tech-design-redteam-{slug}.md")
-    log_path = Path(f"/tmp/tech-design-redteam-{slug}.log")
+    suffix = "-r2" if args.mode == "diff" else ""
+    out_path = (
+        Path(args.output).expanduser().resolve()
+        if args.output
+        else Path(f"/tmp/tech-design-redteam-{slug}{suffix}.md")
+    )
+    log_path = Path(f"/tmp/tech-design-redteam-{slug}{suffix}.log")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -254,6 +348,9 @@ def main() -> int:
         spec_text=spec_text,
         constraints_text=constraints_text,
         workspace_dir=workspace_dir,
+        mode=args.mode,
+        diff_text=diff_text,
+        prior_report_text=prior_report_text,
     )
 
     cmd = [
@@ -276,11 +373,13 @@ def main() -> int:
     if args.dry_run:
         res = {
             "status": "dry_run",
+            "mode": args.mode,
             "cmd": cmd,
             "cwd": str(cwd),
             "output_path": str(out_path),
             "log_path": str(log_path),
             "payload_chars": len(payload),
+            "diff_lines": len(diff_text.splitlines()) if diff_text else 0,
             "timeout_sec": args.timeout,
         }
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -358,6 +457,7 @@ def main() -> int:
     stats = summarize_report(report_text)
     res = {
         "status": "ok",
+        "mode": args.mode,
         "elapsed_sec": elapsed,
         "output_path": str(out_path),
         "log_path": str(log_path),

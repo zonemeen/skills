@@ -30,6 +30,18 @@ Use `ask_question` to ask **one decisive branching question at a time**, offerin
 
 ---
 
+## 2.5 Constraint Tension Check (Mandatory Before Blueprint Freeze)
+
+Before presenting the blueprint, scan the frozen choices for **intrinsic engineering tensions** so you never silently paper over contradictions during Stage 2 drafting. Whenever a tension is present, explicitly surface the trade-off and its concrete resolution in the Blueprint Confirmation:
+
+- **Minimal Infra vs. Stateful Controls**: e.g., zero cache/Redis + claims of request anti-replay, rate limiting, or instant token revocation -> explicitly choose a lightweight DB table with a tight window, or honestly narrow the security claim.
+- **Single-Process Async Runtime vs. Heavy Workloads**: e.g., single-threaded event loop (Python `asyncio` / Node.js) + large-stream hashing, compression, or bulk scans -> explicitly offload to worker threads/external jobs and bound concurrency.
+- **Sync User Experience vs. Slow External Side-Effects**: e.g., synchronous API returning ready state + multi-second external provisioning -> explicitly bound the sync wait below graceful-shutdown/gateway limits, define safe async fallback, and specify retry/cancel behavior while in flight.
+- **Shared Entry Proxy vs. Network-Layer Identity**: e.g., traffic routed through a shared gateway/ingress + claims of source-label network isolation -> explicitly pair network isolation with cryptographic per-request/per-session authentication at the right trust boundary.
+- **Async DB Replication (RPO > 0) vs. Irreversible External Mutations**: e.g., DB failover losing recent WAL + external storage/resource deletion -> explicitly define reconciliation and operator recovery guardrails.
+
+---
+
 ## 3. Blueprint Freeze Gate (Mandatory Checkpoint)
 
 Before writing the full specification chapters and generating SVG diagrams, output a **one-screen Architecture Blueprint Confirmation** (in the user's language) for rapid sign-off:
@@ -39,6 +51,7 @@ Before writing the full specification chapters and generating SVG diagrams, outp
 - **Positioning, Ownership & Scale**: <1-sentence goal>; isolated by <ownership key>; sized for <scale>, evolving at <trigger threshold>.
 - **Implementation Language & Core Framework**: **<Confirmed language, framework, key drivers/SDKs>** (never leave blank or hide under default assumptions).
 - **Core Architecture, SSOT & Lifecycle**: <Infrastructure stack>; SSOT = <component>; concurrency/locks = <mechanism>; slow paths = <sync/async & stuck-state recovery>; retention = <policy & cleanup/archival>.
+- **Key Constraint Tensions & Mitigations**: <Explicitly list any tension from Section 2.5 and how the design resolves it cleanly within constraints>.
 - **Planned External Contracts / Interfaces**: Grouped strictly by actual caller roles and protocols (business API / internal RPC / MQ events / CLI; **do not invent OpenAPI or Admin groupings unless real roles require them**).
 - **Planned Storage & Data Model**: Matches actual storage choice (relational table list / NoSQL collections / cache keys / object paths / stateless structs; mark mutable vs append-only where applicable).
 - **Core ADRs (Trade-Offs)**: ADR-01 <A vs B>; ADR-02 <A vs B> ...
@@ -46,4 +59,4 @@ Before writing the full specification chapters and generating SVG diagrams, outp
 - **Open Defaults / Assumptions**: <1–3 explicit low-risk defaults>.
 ```
 
-Once the user confirms (or specifies minor adjustments), proceed directly to full specification authoring, diagram generation, and HTML compilation in one clean pass.
+Once the user confirms (or specifies minor adjustments), proceed directly to full specification authoring, verification, diagram generation, and HTML compilation in one clean pass.
